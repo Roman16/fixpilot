@@ -47,7 +47,6 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_active = models.BooleanField("активний", default=True, help_text="Знімається при блокуванні.")
     is_staff = models.BooleanField("персонал", default=False)
     date_joined = models.DateTimeField("дата реєстрації", default=timezone.now)
-    mongo_id = models.CharField(max_length=24, unique=True, null=True, blank=True, editable=False)
 
     objects = UserManager()
     USERNAME_FIELD = "email"

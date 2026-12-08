@@ -73,22 +73,6 @@ def test_service_template_one_per_user():
         m.ServiceTemplate.objects.create(user=u, works=[], materials=[], packages=[])
 
 
-@pytest.mark.parametrize("path", ["accounts.User", "crm.Client", "crm.Vehicle", "crm.Employee", "crm.Order",
-                                  "crm.Payout", "crm.ServiceTemplate"])
-def test_mongo_id_nullable_unique_char24(path):
-    from django.apps import apps
-    model = apps.get_model(path)
-    f = model._meta.get_field("mongo_id")
-    assert f.null and f.unique and f.max_length == 24
-
-
-def test_mongo_id_unique_enforced_but_nulls_repeat():
-    ClientFactory(); ClientFactory()  # both null
-    ClientFactory(mongo_id="a" * 24)
-    with pytest.raises(IntegrityError), transaction.atomic():
-        ClientFactory(mongo_id="a" * 24)
-
-
 def test_timestamps_can_be_preserved():
     ts = dt.datetime(2020, 1, 2, 3, 4, 5, tzinfo=dt.timezone.utc)
     c = ClientFactory(created_at=ts, updated_at=ts)

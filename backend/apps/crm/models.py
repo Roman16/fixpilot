@@ -24,7 +24,6 @@ class UpdatedAtField(models.DateTimeField):
 class BaseModel(models.Model):
     created_at = models.DateTimeField("створено", default=timezone.now)
     updated_at = UpdatedAtField("оновлено", default=timezone.now)
-    mongo_id = models.CharField(max_length=24, unique=True, null=True, blank=True, editable=False)
 
     class Meta:
         abstract = True

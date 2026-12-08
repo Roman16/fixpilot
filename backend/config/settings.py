@@ -106,4 +106,3 @@ if AWS_STORAGE_BUCKET_NAME:
     AWS_S3_FILE_OVERWRITE = False
     STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage"}
 
-MONGODB_URI = env("MONGODB_URI", default="")  # only used by import_mongo / verify_mongo_import

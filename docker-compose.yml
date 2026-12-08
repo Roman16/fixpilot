@@ -34,7 +34,6 @@ services:
       AWS_S3_ENDPOINT_URL: http://s3:9090
       AWS_S3_CUSTOM_DOMAIN: localhost:9000/fixpilot
       AWS_S3_URL_PROTOCOL: "http:"
-      MONGODB_URI: ${MONGODB_URI:-}
     ports: ["8000:8000"]
 
 volumes:

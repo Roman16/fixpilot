@@ -28,12 +28,12 @@ class UserAdmin(BaseUserAdmin):
     list_display = ("email", "company_name", "is_active", "last_login", "date_joined", "order_count")
     list_filter = ("is_active", "is_staff")
     search_fields = ("email", "company_name", "phone")
-    readonly_fields = ("last_login", "date_joined", "mongo_id")
+    readonly_fields = ("last_login", "date_joined")
     fieldsets = (
         (None, {"fields": ("email", "password")}),
         ("Профіль", {"fields": ("company_name", "phone", "address", "logo")}),
         ("Доступ", {"fields": ("is_active", "is_staff", "is_superuser", "groups", "user_permissions")}),
-        ("Дати", {"fields": ("last_login", "date_joined", "mongo_id")}),
+        ("Дати", {"fields": ("last_login", "date_joined")}),
     )
     add_fieldsets = ((None, {"classes": ("wide",), "fields": ("email", "password1", "password2")}),)
     actions = ["block_users", "unblock_users"]
