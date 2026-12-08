@@ -1,20 +1,20 @@
 # 001 — Migrate backend to Django + PostgreSQL
 
 ## Goal
-Replace the Next.js API routes + MongoDB/Mongoose with a Django REST Framework API on PostgreSQL in `backend/`, in a single cutover. The Next.js frontend keeps its current URLs, JSON shapes and UX. Add a Django admin for staff: all data, account management, reports. Move uploads from `@vercel/blob` to S3-compatible storage.
+Replace the Next.js API routes with a Django REST Framework API on PostgreSQL in `backend/`. The Next.js frontend keeps its URLs, JSON shapes and UX. Add a Django admin for staff: all data, account management, reports. Uploads go to S3-compatible storage.
 
 ## Key decisions
 - **Base URL: Next.js rewrites.** `next.config.ts` rewrites `/api/:path*` to `${BACKEND_URL}/api/:path*`. Reasons: the browser stays same-origin, so the httpOnly `token` cookie (SameSite=Lax) is set on the Next host with no CORS or cross-site cookie setup. `src/middleware.ts` cookie checks keep working. `baseService` (`baseURL: '/api'`) does not change. The server-rendered `/share/[token]` page calls Django directly at `${BACKEND_URL}`.
-- **IDs:** Postgres `BigAutoField` PKs. The API returns every id (including FK ids such as `clientId` and `employeeId`) as a **string**, so the TS types (`id: string`) keep working. Input accepts strings or ints. Every migrated table has a nullable unique `mongo_id CHAR(24)` for traceability and verification.
+- **IDs:** Postgres `BigAutoField` PKs. The API returns every id (including FK ids such as `clientId` and `employeeId`) as a **string**, so the TS types (`id: string`) keep working. Input accepts strings or ints.
 - **Auth:** a custom DRF authentication class reads the `token` cookie and verifies a PyJWT HS256 token with payload `{id, email, exp}`, valid for 30 days. If the cookie is missing or invalid, or the user is inactive, the API returns 401 `{"message": "Неавторизовано"}` (not DRF's 403). Cookie attributes stay the same: httpOnly, `path=/`, `SameSite=Lax`, `Secure` controlled by env, `maxAge` 30 days. `JWT_SECRET` is rotated at cutover, so all users log in again once.
-- **Passwords:** a custom user model (`accounts.User`, `USERNAME_FIELD="email"`). Imported bcryptjs hashes (`$2a$/$2b$…`) are stored as `bcrypt$<hash>`. `PASSWORD_HASHERS` contains `PBKDF2PasswordHasher` (default) and `BCryptPasswordHasher`. Django verifies the legacy hashes and re-hashes them to PBKDF2 on successful login.
+- **Passwords:** a custom user model (`accounts.User`, `USERNAME_FIELD="email"`) with Django's default password hashing (PBKDF2).
 - **Error format:** a global DRF exception handler always returns `{"message": "<Ukrainian text>"}`. Validation errors become 400 with the first field error in Ukrainian. `LANGUAGE_CODE="uk"`, `TIME_ZONE="Europe/Kyiv"`, `USE_TZ=True`.
 - **Money:** `DecimalField(12,2)`, serialized as JSON numbers (`COERCE_DECIMAL_TO_STRING=False`).
 - **URLs:** no trailing slashes (`APPEND_SLASH=False`), so the paths match the current ones exactly.
 - **Tenancy:** every authenticated view filters by `user=request.user` through a shared mixin. Objects belonging to another user return 404, never 403. Every FK id in a request body (client, vehicle, employee) is checked to belong to `request.user`.
 
 ## Data model (PostgreSQL)
-All models have `created_at` and `updated_at`. Importing preserves the Mongo timestamps, so they use `default=timezone.now` instead of `auto_now_add`.
+All models have `created_at` and `updated_at` (`default=timezone.now`).
 
 | Model | Fields | Notes |
 |---|---|---|
@@ -79,7 +79,7 @@ Unexpected errors return 500 with the endpoint's current Ukrainian message (for 
 2. All models in the table exist with the listed constraints. All ids in API responses are strings.
 3. E1–E3 behave as specified, including the cookie attributes, the Ukrainian messages and the 403 for blocked users.
 4. Any authenticated endpoint returns 401 `{"message":"Неавторизовано"}` when the cookie is missing, invalid or expired, or the user is inactive.
-5. A user imported with a bcryptjs hash can log in with their old password, and the hash is then upgraded to PBKDF2.
+5. _(removed: it concerned the former data import and cutover)_
 6. Every authenticated endpoint is tenant-isolated: user B gets 404 or an empty list for user A's objects, and cannot reference A's client/vehicle/employee ids in request bodies.
 7. E4–E5 work with multipart, store logos in S3 storage and delete replaced or removed logos.
 8. E6–E12 return the shapes, pagination, search, cascades and messages specified.
@@ -89,29 +89,11 @@ Unexpected errors return 500 with the endpoint's current Ukrainian message (for 
 12. E25–E26, including default templates when one is created through E16.
 13. Errors always use the `{"message": …}` format, with Ukrainian text.
 14. Admin: staff can view and edit all data of all users, block and unblock users, and set passwords. The reports view shows order, payout and activity stats for a date range and exports CSV. Non-staff users cannot access `/admin/`.
-15. `manage.py import_mongo` imports all collections into an empty database in one transaction. It maps ObjectIds through `mongo_id`, keeps timestamps, `orderNumber` and share tokens, copies logos from Vercel Blob to S3 (`--skip-files` keeps the old URLs), and writes a report of skipped or orphaned records. `--dry-run` rolls back.
-16. `manage.py verify_mongo_import` compares row counts per collection and per user, money sums per user (works, materials, payouts), share tokens and order numbers, and deep-compares N random documents per collection. It exits non-zero on any mismatch.
+15. _(removed: it concerned the former data import and cutover)_
+16. _(removed: it concerned the former data import and cutover)_
 17. The frontend runs unchanged through the rewrite: login, registration, logout, profile with logo, clients, vehicles, orders, PDF, employees, balance, payouts, templates and `/share/[token]` all pass the manual smoke checklist (plan step 17). `npm run lint` and `npx tsc --noEmit` pass.
-18. After cleanup the repo has no `src/app/api`, Mongoose models, Mongo/JWT/bcrypt/`@vercel/blob` dependencies or `MONGODB_URI` usage.
-19. The cutover and rollback checklists below have been rehearsed once on a copy of production data.
-
-## Data migration (ObjectId → id)
-- Source: `pymongo` reading `MONGODB_URI` (read-only). The transform functions are pure (Mongo dict → model kwargs) so they can be unit-tested on fixture dicts.
-- Import order: users → clients → vehicles → employees → orders (+works, materials) → payouts (+M2M) → service templates. An in-memory map `{collection: {oid_hex: pk}}` resolves FKs, and every row also stores `mongo_id`.
-- Rules: emails are lowercased. A duplicate email aborts the import. Vehicles whose client is missing are skipped and reported (their share links stop working). Orders with a missing client or vehicle are imported with null FKs and reported. Works with an unknown employee get null. Materials keep only `name/price/count`, and unknown keys are reported. Unparseable `closedAt` becomes null and is reported. `commissionRate` null stays null. A missing `shareToken` stays null (it is generated on the first share).
-
-## Cutover checklist
-1. Freeze: announce downtime and put the old app in maintenance (stop or block writes).
-2. Take a Mongo backup (`mongodump`) and keep it.
-3. Run `migrate`, then `import_mongo`, then `verify_mongo_import` against the production Postgres. Stop if verify fails.
-4. Spot-check in admin: the 3 largest accounts, and one login with a known test account.
-5. Deploy the frontend build without `src/app/api`, with `BACKEND_URL` set and a new `JWT_SECRET`.
-6. Run the smoke checklist on production, then lift maintenance.
-
-## Rollback checklist
-1. Redeploy the previous frontend (git tag `pre-django-cutover`) with the old env (`MONGODB_URI`, old `JWT_SECRET`, Blob token).
-2. Mongo was never written to, so it is still consistent with the pre-cutover state.
-3. Writes made in Postgres after cutover are lost on rollback. Export them with `dumpdata` filtered by `created_at > cutover` for manual re-entry. Rollback is only allowed within the first 48 hours. Old Blob files are kept for 30 days.
+18. After cleanup the repo has no `src/app/api` and no server-side Node data layer.
+19. _(removed: it concerned the former data import and cutover)_
 
 ## Out of scope
 Production deployment and hosting of Django, Postgres and S3 · frontend test runner · new features or UI changes · email/password-reset flows for end users · strangler/dual-run.
@@ -124,10 +106,8 @@ Production deployment and hosting of Django, Postgres and S3 · frontend test ru
   - `vehicleId` is ANDed with search. Today it is ORed.
   - Payouts now set `payoutId` on works.
   - Cross-tenant FK ids are rejected.
-- Everyone has to log in again after cutover because `JWT_SECRET` is rotated and ids change.
 - CSRF: cookie auth relies on SameSite=Lax, the same as today. No CSRF tokens are added.
 - `getPublicVehicleHistory` becomes an HTTP call from the Next server to Django. Share pages depend on `BACKEND_URL` being reachable server-side.
 - The Next rewrite proxy has to pass multipart logo uploads and `Set-Cookie` through intact. Verify early (plan step 5/16).
 - Logos are public-read in S3. The brief mentions "photos", but only `User.logo` uploads exist in the code. Assumes there are no other Blob files.
-- Floats in Mongo money fields are rounded to 2 decimals. Verify compares sums with a 0.01 tolerance per row.
 - Superusers are also `User` rows and could log into the app. Acceptable.

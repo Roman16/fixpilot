@@ -13,7 +13,7 @@ Conventions:
 ## Steps
 
 1. **Scaffold backend** (AC 1)
-   - Files: `backend/manage.py`, `backend/config/{settings.py,urls.py,wsgi.py}`, `backend/apps/{accounts,crm,reports,common}/`, `backend/requirements.txt` (django, djangorestframework, psycopg, PyJWT, bcrypt, django-storages[s3], boto3, django-environ, pymongo, pytest, pytest-django, factory_boy), `backend/pytest.ini`, `backend/Dockerfile`, `docker-compose.yml` (postgres:16, minio + bucket init, backend), `backend/.env.example`.
+   - Files: `backend/manage.py`, `backend/config/{settings.py,urls.py,wsgi.py}`, `backend/apps/{accounts,crm,reports,common}/`, `backend/requirements.txt` (django, djangorestframework, psycopg, PyJWT, bcrypt, django-storages[s3], boto3, django-environ, pytest, pytest-django, factory_boy), `backend/pytest.ini`, `backend/Dockerfile`, `docker-compose.yml` (postgres:16, minio + bucket init, backend), `backend/.env.example`.
    - Settings: `uk`, `Europe/Kyiv`, `APPEND_SLASH=False`, the password hashers from the spec, `COERCE_DECIMAL_TO_STRING=False`.
    - **T**: a smoke test that settings load and the DB is reachable.
 
@@ -32,7 +32,7 @@ Conventions:
 
 4. **Auth endpoints E1–E3** (AC 3, 5)
    - Files: `apps/accounts/{views.py,serializers.py,urls.py}`, `config/urls.py`.
-   - **T**: cookie attributes, messages, blocked user 403, `last_login` updated, legacy `bcrypt$…` hash login and upgrade.
+   - **T**: cookie attributes, messages, blocked user 403, `last_login` updated.
 
 5. **Profile E4–E5 + storage** (AC 7)
    - Files: `apps/accounts/{views.py,serializers.py}`, storage settings.
@@ -71,13 +71,9 @@ Conventions:
     - Files: `apps/reports/{views.py,queries.py,urls.py}`, `templates/admin/reports/*.html`, admin index link.
     - **T**: the query functions return correct aggregates for a date range and user filter, CSV response headers, staff-only access.
 
-14. **Data import command** (AC 15)
-    - Files: `apps/crm/management/commands/import_mongo.py`, `apps/crm/migration/{transform.py,loader.py,files.py}`.
-    - **T**: pure transforms on fixture Mongo dicts (ObjectId mapping, bcrypt prefix, orphans, materials cleanup, closedAt parsing, timestamps kept). An end-to-end run against a fake source (an in-memory iterable adapter, no real Mongo) checks `--dry-run` rollback and the non-empty-DB refusal.
+14. _(removed: data import command)_
 
-15. **Verify command** (AC 16)
-    - Files: `apps/crm/management/commands/verify_mongo_import.py`.
-    - **T**: passes on a consistent fixture import; exits non-zero on count, sum or sample mismatch.
+15. _(removed: verify command)_
 
 16. **Frontend switch** (AC 17)
     - Files:
@@ -89,7 +85,7 @@ Conventions:
     - **M**: `npm run lint`, `npx tsc --noEmit`. Check that multipart and `Set-Cookie` pass through the rewrite.
 
 17. **End-to-end smoke** (AC 17)
-    - **M**: run Next against Django with data imported from a dev Mongo dump and check:
+    - **M**: run Next against Django with demo data (`seed_demo`) and check:
       - register, log in, log out, 401 redirect;
       - profile and logo;
       - client CRUD with vehicles, vehicle edit and delete;
@@ -100,13 +96,11 @@ Conventions:
 
 18. **Cleanup** (AC 18)
     - Delete `src/app/api/**`, `src/models/`, `src/lib/{db.ts,BaseSchema.ts,getSession.ts,shareToken.ts}`.
-    - Remove the `mongoose`, `bcrypt`, `bcryptjs`, `jsonwebtoken`, `@types/jsonwebtoken` and `@vercel/blob` dependencies from `package.json`.
-    - Remove `MONGODB_URI` from the env files.
+    - Remove the old Node data-layer and auth dependencies from `package.json`.
     - Propose doc updates to `CLAUDE.md` (commands, architecture, backend conventions); the user must approve these edits.
-    - **M**: lint and tsc, plus a grep for `mongoose|@vercel/blob|MONGODB_URI`.
+    - **M**: lint and tsc, plus a grep for leftovers of the old data layer.
 
-19. **Cutover rehearsal** (AC 19, 15, 16)
-    - **M**: on a copy of production Mongo, run the spec's cutover checklist end to end, then the rollback checklist. Record timings and the verify report. Tag `pre-django-cutover` before the real cutover.
+19. _(removed: cutover rehearsal)_
 
 ## Order and dependencies
 Step 1 → 2 → 3 → 4 come first. Steps 5–11 can run in parallel once 4 is done; 9 depends on 6 and 8, and 10 depends on 9. Steps 12–13 come after 3. Step 14 comes after 3, and 15 after 14. Step 16 comes after 4–11, then 17 → 18 → 19.
