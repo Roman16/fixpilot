@@ -85,7 +85,7 @@ export default function RegistrationForm() {
             })}
         />
 
-        <Button isLoading={isPending}>
+        <Button type={'submit'} variant={'primary'} isLoading={isPending}>
             Створити акаунт
         </Button>
 

@@ -1,8 +1,6 @@
 import {Wrench, CheckCircle2, LayoutDashboard, Users, Zap, ShieldCheck} from "lucide-react";
 import Link from "next/link";
-import {Button} from "@/app/components/ui";
 import './landing.scss'
-import Image from 'next/image';
 
 export const LandingPage = () => {
     return (
@@ -15,12 +13,12 @@ export const LandingPage = () => {
                     </div>
 
                     <div className="navbar__links">
-                        <Link href="/login">
+                        <Link href="/login" className="cta cta--ghost">
                             Вхід
                         </Link>
 
-                        <Link href="/registration">
-                            <Button>Почати безкоштовно</Button>
+                        <Link href="/registration" className="cta cta--primary">
+                            Почати безкоштовно
                         </Link>
                     </div>
                 </div>
@@ -29,12 +27,6 @@ export const LandingPage = () => {
             {/* Hero Section */}
             <section className="hero">
                 <div className="hero__bg">
-                    {/*<Image*/}
-                    {/*    src="/img/landing_bg.webp"*/}
-                    {/*    alt="Garage service for cars and motorcycles"*/}
-                    {/*    fill*/}
-                    {/*    priority*/}
-                    {/*/>*/}
                     <div className="hero__bg__blur"/>
                 </div>
 
@@ -44,7 +36,7 @@ export const LandingPage = () => {
                     </div>
 
                     <h1 className="hero__title">
-                        Керуйте своїм сервісом на повну потужність з <span className="text-primary">GarageOS</span>
+                        Керуйте своїм сервісом на повну потужність з <span>GarageOS</span>
                     </h1>
 
                     <p className="hero__description">
@@ -53,7 +45,7 @@ export const LandingPage = () => {
                     </p>
 
                     <div className="hero__actions">
-                        <Link href="/login">
+                        <Link href="/login" className="cta cta--primary cta--lg">
                             Спробувати безкоштовно
                         </Link>
                     </div>
@@ -103,10 +95,10 @@ export const LandingPage = () => {
                         ].map((f, i) => (
                             <div key={i} className="features__list__card">
                                 <i>
-                                    <f.icon className="h-6 w-6 text-primary"/>
+                                    <f.icon aria-hidden="true"/>
                                 </i>
                                 <h4>{f.title}</h4>
-                                <p className="text-muted-foreground">{f.desc}</p>
+                                <p>{f.desc}</p>
                             </div>
                         ))}
                     </div>

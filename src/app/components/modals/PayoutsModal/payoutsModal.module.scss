@@ -1,7 +1,9 @@
+@use 'breakpoints' as *;
+
 .modal {
   max-width: 1200px;
   min-height: 400px;
-  max-height: 85vh;
+  max-height: 85dvh;
   display: flex;
   flex-direction: column;
 
@@ -10,26 +12,24 @@
     flex-direction: column;
 
     h3 {
-      font-size: 18px;
+      font-size: var(--font-size-xl);
       margin: 0;
-      color: #f2f2f2;
-    }
-
-    p {
-      font-size: 14px;
-      margin: 0;
-      color: #a1a1aa;
-      font-weight: 400;
+      color: var(--color-text-primary);
     }
   }
 
   .modalBody {
     flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    padding: 20px;
-    gap: 20px;
+    padding: var(--space-5);
+    gap: var(--space-5);
     overflow: hidden;
+
+    @include mobile {
+      padding: var(--space-4);
+    }
 
     .tableContainer {
       min-height: 200px;
@@ -40,12 +40,18 @@
 
       .expandedContainer {
         max-height: 30vh;
-        overflow: hidden;
+        overflow: auto;
         position: relative;
         display: flex;
+        min-width: 0;
 
         & > div {
           max-height: 100%;
+          min-width: 0;
+        }
+
+        @include mobile {
+          max-height: none;
         }
       }
     }
@@ -53,30 +59,35 @@
     .vehicle {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--space-3);
 
       div {
         border: 1px solid var(--color-border);
-        border-radius: 10px;
-        padding: 5px 10px;
+        border-radius: var(--radius-md);
+        padding: var(--space-1) var(--space-3);
       }
     }
 
-    .commission {
-      font-weight: 600;
-      color: #f2f2f2;
+    .commission,
+    .bold {
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text-primary);
     }
 
     h4 {
-      font-size: 18px;
-      margin-bottom: 20px;
+      font-size: var(--font-size-lg);
+      margin-bottom: var(--space-5);
     }
   }
 
   .actions {
     display: flex;
     justify-content: flex-end;
-    gap: 20px;
+    gap: var(--space-4);
     margin: auto 0 0 0;
+
+    @include mobile {
+      flex-direction: column-reverse;
+    }
   }
 }

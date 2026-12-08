@@ -122,6 +122,7 @@ const Preview = ({
         {onRemove && (
             <Button
                 iconType="delete"
+                aria-label="Видалити зображення"
                 type="button"
                 className={styles.removeBtn}
                 onClick={(e) => {

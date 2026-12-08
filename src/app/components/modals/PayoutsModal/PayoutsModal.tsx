@@ -46,6 +46,7 @@ export const PayoutsModal = () => {
         {
             key: 'date',
             label: 'Дата',
+            mobile: 'title',
             width: '120px',
             minWidth: '120px',
             render: date => dayjs(date).format('DD.MM.YYYY')
@@ -84,6 +85,7 @@ export const PayoutsModal = () => {
         {
             key: 'name',
             label: 'Ім`я',
+            mobile: 'title',
             render: (_, data) => data.employee.name
         },
         {
@@ -100,7 +102,7 @@ export const PayoutsModal = () => {
             key: 'totalCommission',
             label: 'Загальна комісія',
             align: 'right',
-            render: (data) => <span style={{fontWeight: 600}}><Price value={data}/></span>
+            render: (data) => <span className={styles.bold}><Price value={data}/></span>
         },
     ]
 

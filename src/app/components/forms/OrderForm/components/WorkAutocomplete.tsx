@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from '../orderForm.module.scss';
 import {Autocomplete} from '@/app/components/ui/Autocomplete/Autocomplete';
 import {useServiceTemplates} from '@/hooks/serviceTemplates/useServiceTemplates';
 import {IWorkTemplate} from '@/types/serviceTemplate';
@@ -21,10 +22,10 @@ export const WorkAutocomplete: React.FC<WorkAutocompleteProps> = ({value, onChan
             openOnFocus={true}
             getItemValue={(item) => item.name}
             renderItem={(item) => (
-                <span style={{display: 'flex', justifyContent: 'space-between', gap: '1rem'}}>
+                <span className={styles.suggestion}>
                     <span>{item.name}</span>
                     {item.price != null && (
-                        <span style={{opacity: 0.45, fontSize: '0.8em'}}>{item.price} ₴</span>
+                        <span className={styles.suggestionPrice}>{item.price} ₴</span>
                     )}
                 </span>
             )}

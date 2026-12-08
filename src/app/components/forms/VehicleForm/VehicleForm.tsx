@@ -47,7 +47,9 @@ export const VehicleForm: React.FC<VehicleFormProps> = ({
                 setBrands(data)
                 setBrandOptions(data.map((b: Brand) => b.brandName));
             })
-            .catch(console.error);
+            .catch(() => {
+                // brand suggestions are optional: the fields stay free-text
+            });
     }, []);
 
     const handleSelectBrand = (brand: string) => {
@@ -70,6 +72,7 @@ export const VehicleForm: React.FC<VehicleFormProps> = ({
             {onRemove && !disabled && <Button
                 type="button"
                 iconType={'delete'}
+                aria-label="Видалити транспортний засіб"
                 className={styles.deleteBtn}
                 onClick={onRemove}
             />}

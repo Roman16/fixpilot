@@ -34,7 +34,7 @@ export const ServiceTemplatesSettingsForm: React.FC = () => {
         updateMutation.mutate(values);
     };
 
-    if (isLoading) return <p>Завантаження...</p>;
+    if (isLoading) return <p role="status">Завантаження...</p>;
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
@@ -55,15 +55,17 @@ export const ServiceTemplatesSettingsForm: React.FC = () => {
                               <Input
                                 {...register(`works.${index}.name`)}
                                 placeholder="Назва роботи (напр. Заміна масла)"
+                                aria-label="Назва роботи (напр. Заміна масла)"
                               />
                               <Input
                                 {...register(`works.${index}.price`, {valueAsNumber: true})}
                                 placeholder="Дефолтна ціна"
+                                aria-label="Дефолтна ціна"
                                 type="number"
                                 suffix="₴"
                                 className={styles.priceInput}
                               />
-                              <Button type="button" iconType="delete" onClick={() => removeWork(index)} />
+                              <Button type="button" iconType="delete" aria-label={`Видалити роботу ${index + 1}`} onClick={() => removeWork(index)} />
                           </div>
                         ))}
                     </div>
@@ -93,15 +95,17 @@ export const ServiceTemplatesSettingsForm: React.FC = () => {
                               <Input
                                 {...register(`materials.${index}.name`)}
                                 placeholder="Назва матеріалу (напр. Моторна олія 1л)"
+                                aria-label="Назва матеріалу (напр. Моторна олія 1л)"
                               />
                               <Input
                                 {...register(`materials.${index}.price`, {valueAsNumber: true})}
                                 placeholder="Дефолтна ціна"
+                                aria-label="Дефолтна ціна"
                                 type="number"
                                 suffix="₴"
                                 className={styles.priceInput}
                               />
-                              <Button type="button" iconType="delete" onClick={() => removeMaterial(index)} />
+                              <Button type="button" iconType="delete" aria-label={`Видалити матеріал ${index + 1}`} onClick={() => removeMaterial(index)} />
                           </div>
                         ))}
                     </div>
@@ -143,12 +147,21 @@ export const ServiceTemplatesSettingsForm: React.FC = () => {
                                         <Input
                                             {...register(`packages.${pkgIndex}.name`)}
                                             placeholder="Назва пакету (напр. ТО-1, Сезонне обслуговування)"
+                                            aria-label="Назва пакету (напр. ТО-1, Сезонне обслуговування)"
                                         />
                                     </div>
-                                    <span className={styles.chevron}>{isOpen ? <ChevronUp /> : <ChevronDown />}</span>
+                                    <button
+                                        type="button"
+                                        className={styles.chevron}
+                                        aria-expanded={isOpen}
+                                        aria-label={`${isOpen ? 'Згорнути' : 'Розгорнути'} пакет ${pkgIndex + 1}`}
+                                    >
+                                        {isOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+                                    </button>
                                     <Button
                                         type="button"
                                         iconType="delete"
+                                        aria-label={`Видалити пакет ${pkgIndex + 1}`}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             removePackage(pkgIndex);
@@ -217,15 +230,17 @@ const PackageEditor: React.FC<PackageEditorProps> = ({pkgIndex, register, contro
                         <Input
                             {...register(`packages.${pkgIndex}.works.${wi}.name`)}
                             placeholder="Назва роботи"
+                            aria-label="Назва роботи"
                         />
                         <Input
                             {...register(`packages.${pkgIndex}.works.${wi}.price`, {valueAsNumber: true})}
                             placeholder="Ціна"
+                            aria-label="Ціна"
                             type="number"
                             suffix="₴"
                             className={styles.priceInput}
                         />
-                        <Button type="button" iconType="delete" onClick={() => rw(wi)} />
+                        <Button type="button" iconType="delete" aria-label={`Видалити роботу ${wi + 1}`} onClick={() => rw(wi)} />
                     </div>
                 ))}
                 <Button type="button" iconType="plus" onClick={() => aw({name: '', price: undefined})}>
@@ -240,21 +255,24 @@ const PackageEditor: React.FC<PackageEditorProps> = ({pkgIndex, register, contro
                         <Input
                             {...register(`packages.${pkgIndex}.materials.${mi}.name`)}
                             placeholder="Назва матеріалу"
+                            aria-label="Назва матеріалу"
                         />
                         <Input
                             {...register(`packages.${pkgIndex}.materials.${mi}.count`, {valueAsNumber: true})}
                             placeholder="К-сть"
+                            aria-label="К-сть"
                             type="number"
                             className={styles.countInput}
                         />
                         <Input
                             {...register(`packages.${pkgIndex}.materials.${mi}.price`, {valueAsNumber: true})}
                             placeholder="Ціна"
+                            aria-label="Ціна"
                             type="number"
                             suffix="₴"
                             className={styles.priceInput}
                         />
-                        <Button type="button" iconType="delete" onClick={() => rm(mi)} />
+                        <Button type="button" iconType="delete" aria-label={`Видалити матеріал ${mi + 1}`} onClick={() => rm(mi)} />
                     </div>
                 ))}
                 <Button type="button" iconType="plus" onClick={() => am({name: '', count: 1, price: undefined})}>

@@ -11,13 +11,16 @@ interface EmployeeFormProps {
     onClose: () => void;
     employee: Partial<IEmployee>;
     loading: boolean;
+    /** server error (a `FormError`) rendered above the footer actions; the modal stays open */
+    errorSlot?: React.ReactNode;
 }
 
 export const EmployeeForm: React.FC<EmployeeFormProps> = ({
                                                               onSubmit,
                                                               onClose,
                                                               employee,
-                                                              loading
+                                                              loading,
+                                                              errorSlot
                                                           }) => {
     const {register, handleSubmit} = useForm<IEmployeeFormValues>({
         defaultValues: {
@@ -29,6 +32,7 @@ export const EmployeeForm: React.FC<EmployeeFormProps> = ({
     });
 
     return (<form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
+        <div className={styles.content}>
         <Input
             placeholder={'Ведіть ім`я працівника'}
             label={'Ім`я'}
@@ -50,30 +54,38 @@ export const EmployeeForm: React.FC<EmployeeFormProps> = ({
         <Input
             placeholder={'Ведіть відсоток комісії (%)'}
             label={'Відсоток комісії (%)'}
+            type="number"
+            inputMode="decimal"
+            aria-describedby={'commission-description'}
             {...register('commissionRate', {
                 valueAsNumber: true
             })}
         />
-        <p className={styles.commissionDescriptions}>
+        <p id={'commission-description'} className={styles.commissionDescriptions}>
             Відсоток від вартості виконаних робіт, який отримує працівник.
         </p>
+        </div>
 
-        <div className={styles.actions}>
-            <Button
-                type={'button'}
-                onClick={onClose}
-                disabled={loading}
-            >
-                Скасувати
-            </Button>
+        <div className={styles.footer}>
+            {errorSlot}
 
-            <Button
-                type="submit"
-                variant={'primary'}
-                isLoading={loading}
-            >
-                Зберегти
-            </Button>
+            <div className={styles.actions}>
+                <Button
+                    type={'button'}
+                    onClick={onClose}
+                    disabled={loading}
+                >
+                    Скасувати
+                </Button>
+
+                <Button
+                    type="submit"
+                    variant={'primary'}
+                    isLoading={loading}
+                >
+                    Зберегти
+                </Button>
+            </div>
         </div>
     </form>)
 }

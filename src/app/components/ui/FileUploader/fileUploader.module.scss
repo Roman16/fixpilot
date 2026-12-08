@@ -2,23 +2,24 @@
   width: max-content;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .label {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
 }
 
 .inputWrapper {
   width: 120px;
   height: 120px;
-  border: 2px dashed var(--color-border);
-  border-radius: 10px;
-  padding: 5px;
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  padding: var(--space-1);
   cursor: pointer;
-  transition: 0.15s;
+  transition: border-color var(--transition-fast);
   text-align: center;
+  color: var(--color-text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -41,23 +42,17 @@
   }
 
   &.drag {
-    background: rgba(0, 128, 255, 0.1);
-    border-color: #0080ff;
+    background: var(--color-info-bg);
+    border-color: var(--color-info);
   }
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.3);
-
-    .removeBtn {
-      transition: all var(--transition-fast);
-      color: var(--color-primary);
-      border-color: var(--color-primary);
-    }
+    border-color: var(--color-accent);
   }
 }
 
 .placeholder {
-  color: #777;
+  color: var(--color-text-muted);
   user-select: none;
 }
 
@@ -68,13 +63,14 @@
 }
 
 .fileName {
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 
 .removeBtn {
   position: absolute;
-  right: 10px;
-  top: 10px;
+  right: var(--space-2);
+  top: var(--space-2);
+  background: var(--color-surface-2);
 }
 
 .hiddenInput {
@@ -90,9 +86,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 10px;
-  z-index: 11;
+  background: var(--color-overlay);
+  border-radius: var(--radius-md);
+  z-index: var(--z-sticky);
 
   svg {
     width: 50px;

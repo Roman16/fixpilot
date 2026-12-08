@@ -5,17 +5,16 @@ import {Price} from "@/app/components/ui/Price/Price";
 
 
 export const OrderDetails = ({order}: { order: IOrder }) => {
-    console.log(order.materials);
     return (<div className={styles.orderDetails}>
         <div className={styles.listGroup}>
-            <h4><Wrench/>Виконані роботи</h4>
+            <h4><Wrench aria-hidden="true"/>Виконані роботи</h4>
 
             <div className={styles.list}>
                 <div className={styles.headerRow}>
                     <div>Опис</div>
                     <div>Ціна</div>
                 </div>
-                {order.works.map(work => <div className={styles.listRow}>
+                {order.works.map((work, i) => <div key={i} className={styles.listRow}>
                     <div>{work.name}</div>
                     <div>{work.price} ₴</div>
                 </div>)}
@@ -28,7 +27,7 @@ export const OrderDetails = ({order}: { order: IOrder }) => {
         </div>
 
         <div className={styles.listGroup}>
-            <h4><Package/> Матеріали</h4>
+            <h4><Package aria-hidden="true"/> Матеріали</h4>
 
             <div className={styles.list}>
                 <div className={styles.headerRow}>
@@ -37,7 +36,7 @@ export const OrderDetails = ({order}: { order: IOrder }) => {
                     <div>Ціна</div>
                 </div>
 
-                {order.materials.map(m => <div className={styles.listRow}>
+                {order.materials.map((m, i) => <div key={i} className={styles.listRow}>
                     <div>{m.name}</div>
                     <div>{m.count}</div>
                     <div> <Price value={(m.price ?? 0) * (m.count ?? 1)} /></div>

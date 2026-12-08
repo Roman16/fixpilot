@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 .autocompleteWrapper {
   position: relative;
 }
@@ -7,27 +9,37 @@
   top: 100%;
   left: 0;
   right: 0;
-  max-height: 150px;
+  max-height: 240px;
   overflow-y: auto;
-  z-index: 10;
+  z-index: var(--z-dropdown);
   list-style: none;
-  margin: 0;
+  margin: var(--space-1) 0 0;
   padding: 0;
-  background: #1f1f20;
-  border: 1px solid #303030;
-  border-radius: 0 0 10px 10px;
-  box-shadow: 0 6px 16px 0 rgba(0, 0, 0, 0.08),
-  0 3px 6px -4px rgba(0, 0, 0, 0.12),
-  0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
 
   li {
-    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: var(--space-2) var(--space-3);
     cursor: pointer;
-    border-bottom: 1px solid #303030;
-    font-size: 14px;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--font-size-sm);
 
-    &:hover {
-      background-color: #303030;
+    @include mobile {
+      min-height: var(--touch-target);
+    }
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    &:hover,
+    &.active {
+      background-color: var(--color-surface-3);
     }
   }
 }

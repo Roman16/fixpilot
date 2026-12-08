@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 .page {
   display: flex;
   flex-direction: column;
@@ -5,32 +7,47 @@
 
 .tabs {
   display: flex;
+  flex-shrink: 0; // the page scrolls; tabs must not be squeezed by long content
   border-bottom: 1px solid var(--color-border);
-  gap: 20px;
+  gap: var(--space-5);
+  overflow-x: auto;
+
+  @include mobile {
+    gap: var(--space-2);
+  }
 }
 
 .tab {
-  padding: 20px;
-  font-size: 20px;
-  background: none;
-  border: none;
+  padding: var(--space-4) var(--space-5);
+  min-height: var(--touch-target);
+  font-size: var(--font-size-lg);
+  white-space: nowrap;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
-  cursor: pointer;
-  color: var(--text-secondary);
-  transition: color 0.15s;
+  color: var(--color-text-secondary);
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+
+  @include mobile {
+    padding: var(--space-3) var(--space-3);
+    font-size: var(--font-size-base);
+  }
 
   &:hover {
-    color: var(--text-primary);
+    color: var(--color-text-primary);
   }
 
   &.active {
-    color: var(--text-primary);
-    font-weight: 600;
-    border-bottom-color: var(--color-primary);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+    border-bottom-color: var(--color-accent);
   }
 }
 
 .content {
-  padding: 20px;
+  flex-shrink: 0;
+  padding: var(--space-5);
+
+  @include mobile {
+    padding: var(--space-4) var(--space-1);
+  }
 }

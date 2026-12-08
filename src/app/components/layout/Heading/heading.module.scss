@@ -1,34 +1,32 @@
+@use 'breakpoints' as *;
+
 .heading {
   display: flex;
   align-items: center;
+  gap: var(--space-5);
 
   .title {
-    display: flex;
-    align-items: center;
-    gap: 20px;
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
   }
 
   .hr {
     flex: 1;
     height: 1px;
     background: var(--color-border);
-    margin: 0 20px;
   }
 
   .btn {
     min-width: max-content;
   }
 
-  @media(max-width: 700px) {
-    .title {
-      font-size: 26px;
-    }
+  @include mobile {
+    gap: var(--space-3);
 
-    .btn {
-      svg {
-        display: none;
-      }
+    .title {
+      font-size: var(--font-size-xl);
     }
   }
 }
-

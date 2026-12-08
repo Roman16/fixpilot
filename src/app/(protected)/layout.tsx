@@ -8,7 +8,6 @@ import {Loader} from "@/app/components/ui/Loader/Loader";
 
 export default function RootLayout({children}: Readonly<{ children: React.ReactNode }>) {
     const {
-        data: profile,
         isLoading
     } = useQuery({
         queryKey: ['profile'],
@@ -23,14 +22,7 @@ export default function RootLayout({children}: Readonly<{ children: React.ReactN
     return (<div className={'page protected-page'}>
         <Sidebar/>
 
-        <div
-            className={'content'}
-            // style={
-            //     profile?.logo
-            //         ? { ['--company-logo' as any]: `url(${profile.logo})` }
-            //         : undefined
-            // }
-        >
+        <div className={'content'}>
             {children}
         </div>
 

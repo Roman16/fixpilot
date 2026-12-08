@@ -7,6 +7,8 @@ import {OrderModal} from "@/app/components/modals/OrderModal/OrderModal";
 import {EmployeeModal} from "@/app/components/modals/EmployeeModal/EmployeeModal";
 import {PayoutsModal} from "@/app/components/modals/PayoutsModal/PayoutsModal";
 import {VehiclesModal} from "@/app/components/modals/VehiclesModal/VehiclesModal";
+import {PaymentModal} from "@/app/components/modals/PaymentModal/PaymentModal";
+import {ModalContext} from "@/app/components/ui/Modal/ModalContext";
 
 const modalMap = {
     confirmAction: ConfirmActionModal,
@@ -15,6 +17,7 @@ const modalMap = {
     employeeModal: EmployeeModal,
     payoutsModal: PayoutsModal,
     vehiclesModal: VehiclesModal,
+    paymentModal: PaymentModal,
 };
 
 export const ModalContainer = () => {
@@ -27,13 +30,16 @@ export const ModalContainer = () => {
                 if (!Component) return null;
 
                 return (
-                    <Component
+                    <ModalContext.Provider
                         key={modal.id}
-                        {...modal.props}
-                        modalProps={modal.props}
-                        modalId={modal.id}
-                        zIndex={1000 + index}
-                    />
+                        value={{id: modal.id, index, isTop: index === modals.length - 1}}
+                    >
+                        <Component
+                            {...modal.props}
+                            modalProps={modal.props}
+                            modalId={modal.id}
+                        />
+                    </ModalContext.Provider>
                 );
             })}
         </>

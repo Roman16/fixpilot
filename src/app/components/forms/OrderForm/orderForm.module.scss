@@ -1,248 +1,331 @@
+@use 'breakpoints' as *;
+
 .form {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  min-height: min-content;
+}
 
-  .generalInfo {
-    display: flex;
-    gap: 20px;
-    background: var(--color-block-bg3);
-    padding: 20px;
-    position: sticky;
-    top: 0;
-    z-index: 11;
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+  padding: var(--space-5);
 
-    .clientRow {
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      position: relative;
-
-      & > div {
-        flex: 1;
-      }
-
-      button {
-        width: 38px;
-        height: 38px;
-        position: absolute;
-        right: 0;
-        z-index: 11;
-        border-right: 0;
-        border-top: 0;
-        border-bottom: 0;
-
-      }
-    }
-
-    & > div {
-      flex: 1;
-
-      &:last-of-type {
-        max-width: 150px;
-      }
-    }
+  @include mobile {
+    gap: var(--space-6);
+    padding: var(--space-4);
   }
+}
 
-  .col {
-    padding: 0 20px;
-    display: flex;
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+
+  @include mobile {
     flex-direction: column;
-    gap: 30px;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+}
+
+.sectionTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.packageSelect {
+  min-width: 240px;
+
+  @include mobile {
+    min-width: 0;
+  }
+}
+
+.generalInfo {
+  display: grid;
+  grid-template-columns: 1fr 1fr 160px;
+  gap: var(--space-4);
+  align-items: start;
+
+  @include mobile {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+}
+
+.clientRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+
+  & > div:first-child {
+    flex: 1;
+    min-width: 0;
   }
 
-  .section {
-    .selectTitle {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+  // the add button lines up with the input, not with the label above it
+  & > button {
+    flex-shrink: 0;
+    margin-top: calc(var(--font-size-sm) * var(--line-height-base) + var(--space-1));
+  }
+}
 
-      .select {
-        cursor: pointer;
+.mileage {
+  min-width: 0;
+}
 
-        input {
-          height: 30px;
-          font-size: 14px;
-          padding: 0 10px;
-        }
-      }
-    }
+// WORK / MATERIAL ROWS (stacked cards on mobile)
+.dynamicRow {
+  display: grid;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
 
-    .sectionHeader {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-
-      h3 {
-        margin-bottom: 0;
-      }
-
-      .employee {
-        flex-direction: row;
-        align-items: center;
-        gap: 20px;
-      }
-    }
-
-    h3 {
-      margin-bottom: 20px;
-    }
-
-    .dynamicRow {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding: 5px;
-      border-radius: 10px;
-      transition: all 0.2s ease-in-out;
-
-      & > div {
-        flex: 1;
-      }
-
-      .rowIndex {
-        max-width: 20px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        font-size: 12px;
-      }
-
-      .employee,
-      .materialCount {
-        width: 200px;
-        max-width: 200px;
-        border-left: 1px solid #fff;
-      }
-
-      .materialCount {
-        width: 100px;
-        max-width: 100px;
-      }
-
-
-      .priceContainer {
-        max-width: 100px;
-        border-left: 1px solid #fff;
-        padding-left: 10px;
-        position: relative;
-
-        .price {
-          input {
-            padding-right: 25px;
-          }
-        }
-
-        p {
-          position: absolute;
-          right: 10px;
-          top: 0;
-          bottom: 0;
-          margin: auto 0;
-          color: rgba(255, 255, 255, 0.3);
-        }
-      }
-
-      .delete {
-        width: 30px;
-        height: 30px;
-        opacity: 0;
-        transition: all 0.2s ease-in-out;
-      }
-
-      input {
-        background: transparent;
-        border: 0;
-        padding: 5px 10px;
-
-        &:hover {
-          //background: #303030;
-        }
-      }
-
-      &:hover {
-        background: var(--color-block-bg3);
-
-        .delete {
-          opacity: 1;
-        }
-      }
-    }
-
-    .totalRow {
-      display: flex;
-      align-items: center;
-      border-top: 1px dashed var(--color-border);
-      padding: 10px 0 0 0;
-
-      button {
-        padding: 5px 10px;
-        margin: 0 auto 0 0;
-      }
-
-      p {
-        text-align: right;
-        width: 100px;
-        margin: 0 0 0 10px;
-      }
-    }
+  &.works {
+    grid-template-columns: 28px minmax(0, 1fr) 220px 140px 44px;
   }
 
-  .actions {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 10px;
-    margin: auto 0 0 0;
-    padding: 20px;
-    position: sticky;
-    bottom: 0;
-    background: var(--color-modal-bg);
-
-    h3 {
-      margin: 0 auto 0 0;
-    }
-
-    .space {
-      width: 20px;
-    }
+  &.materials {
+    grid-template-columns: 28px minmax(0, 1fr) 120px 140px 44px;
   }
 
-  @media(max-width: 700px) {
-    .generalInfo {
-      flex-direction: column;
-      gap: 5px;
-      position: inherit;
+  @include mobile {
+    padding: var(--space-3);
+    gap: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-1);
 
-      & > div:last-child {
-        max-width: 100%;
-      }
+    &.works {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'index delete'
+        'name name'
+        'employee employee'
+        'price price';
     }
 
-    .totalRow {
-      flex-wrap: wrap;
-
-      button {
-        width: 100%;
-        margin-bottom: 10px !important;
-      }
-    }
-
-    .actions {
-      flex-wrap: wrap;
-
-      h3 {
-        width: 100%;
-        margin-bottom: 10px;
-        display: flex;
-
-        span {
-          margin: 0 0 0 auto;
-        }
-      }
+    &.materials {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        'index delete'
+        'name name'
+        'count price';
     }
   }
+}
+
+.rowIndex {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+
+  @include mobile {
+    grid-area: index;
+    justify-content: flex-start;
+    min-height: var(--touch-target);
+
+    &::before {
+      content: '№ ';
+      white-space: pre;
+    }
+  }
+}
+
+.rowName,
+.rowEmployee,
+.rowCount,
+.rowPrice {
+  min-width: 0;
+}
+
+.rowName {
+  @include mobile {
+    grid-area: name;
+  }
+}
+
+.rowEmployee {
+  @include mobile {
+    grid-area: employee;
+  }
+}
+
+.rowCount {
+  @include mobile {
+    grid-area: count;
+  }
+}
+
+.rowPrice {
+  @include mobile {
+    grid-area: price;
+  }
+}
+
+.price input {
+  padding-right: var(--space-7);
+}
+
+// always visible (never hidden until hover) and labelled in the markup
+.delete {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+
+  &:not(:disabled):hover {
+    color: var(--color-danger);
+    background: var(--color-danger-bg);
+  }
+
+  @include mobile {
+    grid-area: delete;
+    justify-self: end;
+  }
+}
+
+.totalRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-top: 1px dashed var(--color-border);
+  padding-top: var(--space-3);
+
+  @include mobile {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.addItem {
+  align-self: flex-start;
+
+  @include mobile {
+    align-self: stretch;
+  }
+}
+
+.subtotal {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  color: var(--color-text-secondary);
+
+  strong {
+    min-width: 100px;
+    text-align: right;
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  @include mobile {
+    justify-content: space-between;
+  }
+}
+
+.extraActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+
+  @include mobile {
+    flex-direction: column;
+  }
+}
+
+// STICKY FOOTER (total + actions), at every width
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  margin-top: auto;
+  background: var(--color-surface-2);
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-3) var(--space-5);
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  @include mobile {
+    padding: var(--space-3) var(--space-4);
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
+}
+
+.error {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+
+  @include mobile {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+
+  strong {
+    font-size: var(--font-size-xl);
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  @include mobile {
+    justify-content: space-between;
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-3);
+
+  @include mobile {
+    & > button {
+      flex: 1;
+      padding-left: var(--space-2);
+      padding-right: var(--space-2);
+    }
+  }
+}
+
+// autocomplete suggestion rows
+.suggestion {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.suggestionPrice {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
 }

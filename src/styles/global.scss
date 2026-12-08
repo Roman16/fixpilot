@@ -1,5 +1,5 @@
-@use './variables';
-@import './themes/index';
+@use './tokens';
+@use './breakpoints' as *;
 
 *,
 *::before,
@@ -9,30 +9,29 @@
   padding: 0;
 }
 
-html,
-body {
-  height: 100vh;
-  width: 100vw;
-  font-family: var(--font-family-base);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-base);
-  background-color: var(--color-main-bg);
-  color: var(--color-text);
-  -webkit-font-smoothing: antialiased;
-  display: flex;
+html {
+  min-height: 100dvh;
+  background-color: var(--color-bg);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  overflow: auto;
+  min-height: 100dvh;
+  display: flex;
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--color-accent);
   text-decoration: none;
   transition: color var(--transition-fast);
 
   &:hover {
-    color: var(--color-primary-hover);
+    color: var(--color-accent-hover);
     text-decoration: underline;
   }
 }
@@ -63,67 +62,84 @@ textarea,
 select {
   font-family: inherit;
   font-size: inherit;
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  padding: 0.5rem 1rem;
-  border-radius: var(--border-radius);
+  background-color: var(--color-surface-3);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-strong);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
   outline: none;
   transition: border-color var(--transition-fast);
 
   &:focus {
-    border-color: var(--color-primary);
+    border-color: var(--color-accent);
   }
+
+  @include mobile {
+    font-size: var(--font-size-input);
+  }
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 var(--space-4);
 }
 
 .page {
   width: 100%;
-  height: 100%;
-  min-height: max-content;
-  overflow: auto;
+  min-height: 100dvh;
 }
 
 .content {
   flex: 1;
+  min-width: 0;
   display: flex;
-  overflow: hidden;
 
   & > div {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    z-index: 1;
-    overflow-x: hidden;
+    gap: var(--space-5);
   }
 
   .employees-page,
   .clients-page,
   .orders-page,
+  .dashboard-page,
   .profile-page {
-    padding: 20px;
+    padding: var(--space-5);
 
-    @media (max-width: 700px) {
+    @include mobile {
       padding: 0;
-
     }
   }
 }
 
-
 //AUTH
 .auth-page {
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
   height: max-content;
   display: flex;
-  background: linear-gradient(90deg, rgba(36, 36, 36, 1) 0%, rgb(46, 46, 46, 0.9) 40%, rgb(43, 42, 42) 100%);
+  background: var(--color-bg);
 
   & > div {
     flex: 1;
@@ -137,14 +153,14 @@ select {
     width: 95%;
     max-width: 450px;
     height: max-content;
-    border: 2px solid var(--color-border);
-    padding: 40px;
-    border-radius: 20px;
+    border: 1px solid var(--color-border);
+    padding: var(--space-8);
+    border-radius: var(--radius-lg);
     display: flex;
     flex-direction: column;
-    gap: 30px;
-    box-shadow: 0 10px 60px rgba(28, 27, 27, 0.6);
-    background: var(--color-modal-bg);
+    gap: var(--space-6);
+    box-shadow: var(--shadow-2);
+    background: var(--color-surface-2);
 
     h1 {
       text-align: center;
@@ -156,30 +172,30 @@ select {
       justify-content: space-between;
     }
 
-    @media (max-width: 700px) {
-      padding: 40px 20px;
+    @include mobile {
+      padding: var(--space-8) var(--space-5);
     }
   }
 
   &__form-container {
-    padding: 40px 10px;
+    padding: var(--space-8) var(--space-3);
 
     h2 {
-      font-size: 24px;
-      margin-bottom: 10px;
+      font-size: var(--font-size-2xl);
+      margin-bottom: var(--space-2);
     }
 
     p {
-      color: #A1A1AA;
-      font-size: 16px;
-      margin-bottom: 20px;
+      color: var(--color-text-muted);
+      font-size: var(--font-size-base);
+      margin-bottom: var(--space-5);
       text-align: center;
     }
   }
 
   .auth-details {
-    padding: 40px;
-    background: linear-gradient(118deg, rgb(18, 18, 18, .8) 0%, rgba(255, 255, 255, .05) 250%);
+    padding: var(--space-8);
+    background: var(--color-surface-1);
     align-items: flex-start;
 
     &__container {
@@ -187,35 +203,41 @@ select {
     }
 
     h1 {
-      font-size: 48px;
-      margin-bottom: 20px;
+      font-size: var(--font-size-3xl);
+      margin-bottom: var(--space-5);
     }
 
     p {
-      font-size: 20px;
-      color: #A1A1AA;
+      font-size: var(--font-size-xl);
+      color: var(--color-text-muted);
     }
 
     ul {
       display: flex;
       flex-direction: column;
-      gap: 20px;
-      margin: 20px 0 0 0;
+      gap: var(--space-5);
+      margin: var(--space-5) 0 0 0;
 
       li {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 16px;
-        background: oklab(0.999994 0.0000455678 0.0000200868 / 0.05);
-        backdrop-filter: blur(8px);
-        font-size: 18px;
-        border-radius: 10px;
-        border: 1px solid oklab(0.999994 0.0000455678 0.0000200868 / 0.1);
+        gap: var(--space-3);
+        padding: var(--space-4);
+        background: var(--color-surface-2);
+        font-size: var(--font-size-lg);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--color-border);
+
+        svg {
+          flex-shrink: 0;
+          width: 24px;
+          height: 24px;
+          color: var(--color-accent);
+        }
       }
     }
 
-    @media (max-width: 700px) {
+    @include mobile {
       display: none;
     }
   }
@@ -226,30 +248,33 @@ select {
 
   & > .content {
     width: 100%;
-    grid-area: content;
     position: relative;
+  }
 
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 100%;
-      height: 100%;
-      background-image: var(--company-logo);
-      background-position: center;
-      background-size: 50%;
-      background-repeat: no-repeat;
-      opacity: 0.05;
-      pointer-events: none;
+  // Desktop: the window never scrolls. Tables scroll inside themselves (sticky header, pagination stays
+  // visible); other pages (employees, settings) scroll inside the content area next to the fixed sidebar.
+  @include desktop {
+    height: 100dvh;
+    overflow: hidden;
+
+    & > .content {
+      min-height: 0;
+      overflow: hidden;
+
+      & > div {
+        min-height: 0;
+        overflow-y: auto;
+      }
     }
   }
 
-  @media (max-width: 700px) {
+  @include mobile {
     flex-direction: column;
 
     .content {
-      padding: 20px 10px;
+      padding: var(--space-3);
+      // keep the last item clear of the fixed bottom nav
+      padding-bottom: calc(var(--space-3) + var(--bottom-nav-height) + env(safe-area-inset-bottom));
 
       & > div {
         width: 100%;
@@ -259,15 +284,21 @@ select {
 }
 
 .not-found-page {
-  height: 100vh;
-  width: 100vw;
+  min-height: 100dvh;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 
+  gap: var(--space-3);
+
   h1 {
-    font-size: 100px;
+    font-size: var(--font-size-3xl);
+  }
+
+  p {
+    color: var(--color-text-secondary);
   }
 }
 
@@ -287,7 +318,7 @@ select {
 }
 
 .loader {
-  color: var(--loader-color);
+  color: var(--color-text-secondary);
 
   .spinning-cog4417 {
     animation: spinning-cog4417 2s infinite ease;
@@ -307,14 +338,15 @@ select {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: #6c6c6c transparent;
+  scrollbar-color: var(--color-border-strong) transparent;
 }
 
 *::-webkit-scrollbar {
-  width: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 *::-webkit-scrollbar-thumb {
-  background-color: #373737;
-  border-radius: 5px;
+  background-color: var(--color-border-strong);
+  border-radius: var(--radius-pill);
 }

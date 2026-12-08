@@ -55,7 +55,7 @@ export default function LoginForm() {
             })}
         />
 
-        <Button type={'submit'} isLoading={isPending}>Увійти</Button>
+        <Button type={'submit'} variant={'primary'} isLoading={isPending}>Увійти</Button>
 
         <p className={'redirect-text'}>
             Не маєте акаунту? <Link href={ROUTES.REGISTRATION}>Зареєструватися</Link>

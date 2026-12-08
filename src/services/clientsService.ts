@@ -1,13 +1,18 @@
 import {baseService} from "@/services/baseService";
-import {IClientsResponse, IClient} from "@/types/client";
+import {IClientsResponse, IClient, IClientsFilters} from "@/types/client";
 import {IVehicle} from "@/types/vehicles";
 
 
 class clientsService extends baseService {
-    getClients(page: number = 1, limit: number = 20, search: string = "") {
-        return this.get<IClientsResponse>('/clients', {
-            params: { page, limit, search }
-        });
+    getClients(page: number = 1, limit: number = 20, search: string = "", filters?: IClientsFilters) {
+        const params: Record<string, string | number> = {page, limit, search};
+        if (filters?.visitFrom) params.visitFrom = filters.visitFrom;
+        if (filters?.visitTo) params.visitTo = filters.visitTo;
+        if (filters?.noVisitDays) params.noVisitDays = filters.noVisitDays;
+        if (filters?.inProgress) params.inProgress = 'true';
+        if (filters?.hasDebt) params.hasDebt = 'true';
+
+        return this.get<IClientsResponse>('/clients', {params});
     }
 
     createClient(data: IClient) {

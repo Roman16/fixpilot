@@ -1,114 +1,32 @@
+@use 'breakpoints' as *;
+
 .ordersPage {
 
   .clientTd {
     display: flex;
     flex-direction: column;
-    color: var(--color-text);
+    color: var(--color-text-primary);
+
+    h4 {
+      font-size: inherit;
+      font-weight: var(--font-weight-medium);
+    }
 
     p {
-      color: var(--color-muted-text);
+      color: var(--color-text-muted);
     }
   }
 
   .plate {
     width: max-content;
-    background: var(--color-block-bg2);
-    border: 1px solid rgb(39, 39, 42);
-    border-radius: 5px;
+    background: var(--color-surface-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
     margin: 0 auto;
-    padding: 2px 10px;
+    padding: 2px var(--space-3);
 
-  }
-
-  .statusTd {
-    width: 120px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    border-radius: 20px;
-    padding: 5px;
-    margin: 0 auto;
-    position: relative;
-
-    div {
-      position: absolute;
-      left: 5px;
-
-      svg {
-        height: 30px;
-      }
-    }
-
-    &::before {
-      content: '';
-      display: block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-
-    &.new {
-      color: oklch(82.8% 0.189 84.429);
-      cursor: pointer;
-      border: 1px solid oklch(82.8% 0.189 84.429);
-
-      &::before {
-        background: oklch(82.8% 0.189 84.429);
-      }
-    }
-
-    &.completed {
-      color: oklch(76.5% 0.177 163.223);
-      border: 1px solid oklch(76.5% 0.177 163.223);
-
-      &::before {
-        background: oklch(76.5% 0.177 163.223);
-      }
-    }
-
-    &.archived {
-      color: oklch(0.562 0 89.876);
-      border: 1px solid oklch(0.517 0 89.876);
-
-      &::before {
-        background: oklch(0.457 0 89.876);
-      }
-    }
-
-    @keyframes pulse {
-      0% {
-        opacity: 0.4;
-        transform: scale(1.2);
-      }
-      50% {
-        opacity: 1;
-        transform: scale(1.4);
-      }
-      100% {
-        opacity: 0.4;
-        transform: scale(1.2);
-      }
-    }
-
-    @keyframes borderPulse {
-      0% {
-        border-color: currentColor;
-      }
-      50% {
-        border-color: transparent;
-      }
-      100% {
-        border-color: currentColor;
-      }
-    }
-
-    &.isLoading {
-      animation: borderPulse 1s ease-in-out infinite;
-
-      &::before {
-        animation: pulse 1s ease-in-out infinite;
-      }
+    @include mobile {
+      margin: 0;
     }
   }
 
@@ -116,16 +34,23 @@
     display: flex;
     gap: 5%;
 
+    @include mobile {
+      flex-direction: column;
+      gap: var(--space-5);
+    }
+
     .listGroup {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
 
       h4 {
-        margin-bottom: 15px;
+        margin-bottom: var(--space-4);
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: var(--space-2);
+        font-size: var(--font-size-base);
 
         svg {
           width: 16px;
@@ -135,28 +60,37 @@
       .list {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: var(--space-3);
         border: 1px solid var(--color-border);
-        border-radius: 10px;
-        padding: 10px;
+        border-radius: var(--radius-md);
+        padding: var(--space-3);
 
         .headerRow {
-          color: var(--color-muted-text);
+          color: var(--color-text-muted);
+          font-size: var(--font-size-sm);
         }
 
         .listRow,
         .headerRow {
           display: flex;
-          gap: 10px;
+          gap: var(--space-3);
 
           div {
+            overflow-wrap: anywhere;
+
             &:first-child {
               flex: 1;
+              min-width: 0;
             }
 
             &:nth-child(2),
             &:nth-child(3) {
               width: 100px;
+              flex-shrink: 0;
+
+              @include mobile {
+                width: 72px;
+              }
             }
 
             &:nth-child(2) {
@@ -180,9 +114,10 @@
         .totalRow {
           display: flex;
           align-items: center;
+          gap: var(--space-3);
           border-top: 1px dashed var(--color-border);
-          padding: 10px 0 0 0;
-          font-weight: 600;
+          padding: var(--space-3) 0 0 0;
+          font-weight: var(--font-weight-semibold);
 
           div {
             &:first-child {
@@ -194,5 +129,3 @@
     }
   }
 }
-
-
