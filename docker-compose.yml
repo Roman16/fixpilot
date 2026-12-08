@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fixpilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fixpilot}
+      POSTGRES_DB: ${POSTGRES_DB:-fixpilot}
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-fixpilot}"]
+      interval: 5s
+      retries: 10
+
+  s3:
+    # S3-compatible dev storage (minio/minio images are no longer published on Docker Hub)
+    image: adobe/s3mock
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: fixpilot
+    ports: ["9000:9090"]
+
+  backend:
+    build: ./backend
+    depends_on:
+      db: {condition: service_healthy}
+      s3: {condition: service_started}
+    environment:
+      DEBUG: "true"
+      DATABASE_URL: postgres://${POSTGRES_USER:-fixpilot}:${POSTGRES_PASSWORD:-fixpilot}@db:5432/${POSTGRES_DB:-fixpilot}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-jwt-secret-change-me-0123456789abcdef}
+      AWS_STORAGE_BUCKET_NAME: fixpilot
+      AWS_ACCESS_KEY_ID: dev-access-key
+      AWS_SECRET_ACCESS_KEY: dev-secret-key
+      AWS_S3_ENDPOINT_URL: http://s3:9090
+      AWS_S3_CUSTOM_DOMAIN: localhost:9000/fixpilot
+      AWS_S3_URL_PROTOCOL: "http:"
+      MONGODB_URI: ${MONGODB_URI:-}
+    ports: ["8000:8000"]
+
+volumes:
+  pgdata:

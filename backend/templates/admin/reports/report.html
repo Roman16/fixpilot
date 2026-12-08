@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<form method="get" style="margin-bottom:1em">
+  <select name="report">
+    {% for key, name in reports %}<option value="{{ key }}"{% if key == kind %} selected{% endif %}>{{ name }}</option>{% endfor %}
+  </select>
+  <input type="date" name="date_from" value="{{ date_from }}"> &ndash;
+  <input type="date" name="date_to" value="{{ date_to }}">
+  <select name="user">
+    <option value="">Усі користувачі</option>
+    {% for u in users %}<option value="{{ u.pk }}"{% if u.pk|stringformat:"s" == user_id %} selected{% endif %}>{{ u.email }}</option>{% endfor %}
+  </select>
+  <button type="submit">Показати</button>
+  <button type="submit" name="export" value="csv">Експорт CSV</button>
+</form>
+<table>
+  <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+  {% empty %}<tr><td colspan="{{ headers|length }}">Немає даних</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}
