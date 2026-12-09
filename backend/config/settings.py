@@ -1,6 +1,9 @@
 from pathlib import Path
 
+import sys
+
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -8,12 +11,33 @@ env = environ.Env(DEBUG=(bool, False))
 environ.Env.read_env(BASE_DIR / ".env")  # optional file; real env vars win
 
 DEBUG = env("DEBUG")
-SECRET_KEY = env("SECRET_KEY", default="dev-only-django-secret-key-change-me-0123456789")
+TESTING = "pytest" in sys.modules
+_DEV_SECRET_KEY = "dev-only-django-secret-key-change-me-0123456789"
+_DEV_JWT_SECRET = "dev-only-jwt-secret-change-me-0123456789abcdef"
+SECRET_KEY = env("SECRET_KEY", default=_DEV_SECRET_KEY)
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"] if DEBUG else ["localhost", "127.0.0.1", "backend"])
 
 # Signs the `token` cookie. Rotated at cutover (spec).
-JWT_SECRET = env("JWT_SECRET", default="dev-only-jwt-secret-change-me-0123456789abcdef")
-COOKIE_SECURE = env.bool("COOKIE_SECURE", default=False)
+JWT_SECRET = env("JWT_SECRET", default=_DEV_JWT_SECRET)
+
+if not DEBUG and not TESTING:
+    # Production must never run on the built-in development secrets.
+    if SECRET_KEY == _DEV_SECRET_KEY or JWT_SECRET == _DEV_JWT_SECRET:
+        raise ImproperlyConfigured("Set SECRET_KEY and JWT_SECRET when DEBUG is off.")
+    if len(JWT_SECRET) < 32:
+        raise ImproperlyConfigured("JWT_SECRET must be at least 32 characters.")
+
+# Cookies are HTTPS-only outside DEBUG unless explicitly turned off (COOKIE_SECURE=false for plain-http staging).
+COOKIE_SECURE = env.bool("COOKIE_SECURE", default=not DEBUG and not TESTING)
+SESSION_COOKIE_SECURE = COOKIE_SECURE
+CSRF_COOKIE_SECURE = COOKIE_SECURE
+if not DEBUG and not TESTING:
+    # Behind a TLS-terminating proxy (nginx, Vercel rewrite, load balancer).
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
+    SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=0)
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 INSTALLED_APPS = [
     "django.contrib.admin",

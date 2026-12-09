@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FixPilot
 
-## Getting Started
+CRM для мото-сервісу: клієнти, транспорт, замовлення (роботи + матеріали), оплати та борги, працівники й виплати, шаблони робіт, дашборд зі статистикою, PDF замовлення, публічна історія транспорту.
 
-First, run the development server:
+- **Frontend:** Next.js 16 (App Router, React 19) у `src/`
+- **Backend:** Django 5 + DRF + PostgreSQL у `backend/`
+- Деталі архітектури й команди: [CLAUDE.md](CLAUDE.md)
+
+## Локальний запуск
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+docker compose up -d --build        # Postgres, S3Mock, Django :8000 (міграції запускаються самі)
+npm install && npm run dev          # фронтенд на http://localhost:3000
+docker compose exec backend python manage.py seed_demo   # демо-дані (опційно)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Фронтенд проксіює `/api/*` на `BACKEND_URL` (за замовчуванням `http://localhost:8000`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Перевірки
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cd backend && DATABASE_URL=postgres://fixpilot:fixpilot@localhost:5432/fixpilot .venv/bin/pytest -q
+npx tsc --noEmit && npm run lint     # lint: 41 відомих помилок no-explicit-any
+npm run check:redesign -- --full && npm run check:filters -- --full
+npm run build
+```
 
-## Learn More
+## Реліз
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Секрети.** Backend з `DEBUG=false` не стартує без `SECRET_KEY` і `JWT_SECRET` (≥32 символи). Згенеруйте нові:
+   `python -c "import secrets; print(secrets.token_urlsafe(60))"`. Усі змінні описані в `backend/.env.example`.
+2. **HTTPS.** За замовчуванням кукі тільки по HTTPS. Задайте `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, за потреби `SECURE_SSL_REDIRECT=true` і `SECURE_HSTS_SECONDS`.
+3. **База.** Контейнер backend виконує `migrate` при старті. Міграції зведені до одної `0001_initial` на застосунок: стару БД треба підготувати (замінити рядки `accounts`/`crm` у `django_migrations` на `0001_initial`), нову — створювати з нуля.
+4. **Файли.** У проді задайте `AWS_STORAGE_BUCKET_NAME` та ключі реального S3-сховища (S3Mock лише для розробки). Без бакета файли йдуть на локальний диск контейнера і зникнуть при перестворенні.
+5. **Фронтенд.** Збірка `npm run build`, змінна `BACKEND_URL` вказує на публічний/внутрішній адрес Django.
+6. **Після деплою.** Створіть адміністратора: `python manage.py createsuperuser`; перевірте реєстрацію, логін, створення замовлення й оплату.

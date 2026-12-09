@@ -42,3 +42,9 @@ next-env.d.ts
 
 # local credentials (never commit)
 /env
+
+# local
+.idea/
+*.zip
+tsconfig.tsbuildinfo
+!.env.example
