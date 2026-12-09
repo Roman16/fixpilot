@@ -1,5 +1,11 @@
 @use 'breakpoints' as *;
 
+.numberSign {
+  @include desktop {
+    display: none;
+  }
+}
+
 .ordersPage {
 
   .clientTd {

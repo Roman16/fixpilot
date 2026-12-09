@@ -213,16 +213,18 @@ export const Orders = () => {
         {
             key: 'orderNumber',
             label: '№',
-            width: '100px',
-            minWidth: '100px',
+            width: '64px',
+            minWidth: '64px',
             align: 'center',
             mobile: 'title',
-            render: i => `№${String(i).padStart(3, '0')}`
+            // the № sign is only shown in the mobile card, where the number is the card title
+            render: i => <><span className={styles.numberSign}>№</span>{String(i).padStart(3, '0')}</>
         },
         {
             key: 'client',
             label: 'Клієнт',
-            minWidth: '200px',
+            width: '170px',
+            minWidth: '140px',
             mobile: 'subtitle',
             render: client => <div className={styles.clientTd}>
                 <h4>{client?.name}</h4>
@@ -232,13 +234,13 @@ export const Orders = () => {
         {
             key: 'vehicle',
             label: 'Транспортний засіб',
-            minWidth: '200px',
+            minWidth: '170px',
             render: vehicle => <>{vehicle?.brand} - {vehicle?.model}</>
         },
         {
             key: 'plate',
             label: 'Номерний знак',
-            width: '200px',
+            width: '150px',
             minWidth: '150px',
             align: 'center',
             render: (_, order) => <div className={styles.plate}>{formatPlate(order?.vehicle?.plate)}</div>
@@ -246,8 +248,8 @@ export const Orders = () => {
         {
             key: 'mileage',
             label: 'Пробіг',
-            width: '200px',
-            minWidth: '130px',
+            width: '100px',
+            minWidth: '100px',
             align: 'center',
             mobile: 'hidden',
             render: mileage => mileage ? `${mileage} км` : '—'
@@ -255,8 +257,8 @@ export const Orders = () => {
         {
             key: 'status',
             label: 'Статус',
-            width: '160px',
-            minWidth: '160px',
+            width: '130px',
+            minWidth: '130px',
             align: 'center',
             render: (status, order) => <StatusCell
                 orderNumber={order.orderNumber}
@@ -268,8 +270,8 @@ export const Orders = () => {
         {
             key: 'paymentStatus',
             label: 'Оплата',
-            width: '150px',
-            minWidth: '150px',
+            width: '130px',
+            minWidth: '130px',
             align: 'center',
             render: (_, order) => <PaymentCell
                 status={order.paymentStatus}
@@ -280,8 +282,8 @@ export const Orders = () => {
         {
             key: 'createdAt',
             label: 'Дата створення',
-            width: '150px',
-            minWidth: '150px',
+            width: '115px',
+            minWidth: '115px',
             align: 'center',
             render: (value) => dayjs(value).format('DD.MM.YYYY')
         },
@@ -289,23 +291,23 @@ export const Orders = () => {
             key: 'closedAt',
             label: 'Дата закриття',
             mobile: 'hidden',
-            width: '150px',
-            minWidth: '150px',
+            width: '115px',
+            minWidth: '115px',
             align: 'center',
             render: (value, order) => order.status !== 'new' ? dayjs(value).format('DD.MM.YYYY') : '—'
         },
         {
             key: 'sum',
             label: 'Сума',
-            width: '150px',
-            minWidth: '150px',
+            width: '100px',
+            minWidth: '100px',
             align: 'center',
             render: (_, order) => <b><Price value={order.total ?? 0}/></b>
         },
         {
             key: 'actions',
-            width: '190px',
-            minWidth: '190px',
+            width: '170px',
+            minWidth: '170px',
             render: (_, order) => <div className={tableStyles.actionsCol}>
                 <Button
                     iconType={'copy'}
