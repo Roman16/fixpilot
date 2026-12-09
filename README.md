@@ -31,6 +31,6 @@ npm run build
    `python -c "import secrets; print(secrets.token_urlsafe(60))"`. Усі змінні описані в `backend/.env.example`.
 2. **HTTPS.** За замовчуванням кукі тільки по HTTPS. Задайте `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, за потреби `SECURE_SSL_REDIRECT=true` і `SECURE_HSTS_SECONDS`.
 3. **База.** Контейнер backend виконує `migrate` при старті. Міграції зведені до одної `0001_initial` на застосунок: стару БД треба підготувати (замінити рядки `accounts`/`crm` у `django_migrations` на `0001_initial`), нову — створювати з нуля.
-4. **Файли.** У проді задайте `AWS_STORAGE_BUCKET_NAME` та ключі реального S3-сховища (S3Mock лише для розробки). Без бакета файли йдуть на локальний диск контейнера і зникнуть при перестворенні.
+4. **Файли.** У проді задайте `BLOB_READ_WRITE_TOKEN` (Vercel Blob, публічне сховище) або `AWS_STORAGE_BUCKET_NAME` з ключами S3 (S3Mock лише для розробки). Blob має пріоритет. Без жодного з них файли йдуть на локальний диск контейнера і зникнуть при перестворенні.
 5. **Фронтенд.** Збірка `npm run build`, змінна `BACKEND_URL` вказує на публічний/внутрішній адрес Django.
 6. **Після деплою.** Створіть адміністратора: `python manage.py createsuperuser`; перевірте реєстрацію, логін, створення замовлення й оплату.
