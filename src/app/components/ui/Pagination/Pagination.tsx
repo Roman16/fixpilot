@@ -56,21 +56,26 @@ export const Pagination: React.FC<PaginationProps> = ({
     const pages = generatePageNumbers();
 
     return (
-        <div className={styles.pagination}>
+        <nav className={styles.pagination} aria-label="Пагінація">
             <button
+                type="button"
+                aria-label="Попередня сторінка"
                 className={clsx(styles.page, styles.nav)}
                 disabled={currentPage === 1}
                 onClick={() => onPageChange(currentPage - 1)}
             >
-                <ChevronsLeft />
+                <ChevronsLeft aria-hidden="true" />
             </button>
 
             {pages.map((page, index) =>
                     page === DOTS ? (
-                        <span key={index} className={styles.dots}>...</span>
+                        <span key={index} className={styles.dots} aria-hidden="true">...</span>
                     ) : (
                         <button
+                            type="button"
                             key={page}
+                            aria-label={`Сторінка ${page}`}
+                            aria-current={currentPage === page ? 'page' : undefined}
                             className={clsx(styles.page, {
                                 [styles.active]: currentPage === page,
                             })}
@@ -82,12 +87,14 @@ export const Pagination: React.FC<PaginationProps> = ({
             )}
 
             <button
+                type="button"
+                aria-label="Наступна сторінка"
                 className={clsx(styles.page, styles.nav)}
                 disabled={currentPage === totalPages}
                 onClick={() => onPageChange(currentPage + 1)}
             >
-                <ChevronsRight />
+                <ChevronsRight aria-hidden="true" />
             </button>
-        </div>
+        </nav>
     );
 };

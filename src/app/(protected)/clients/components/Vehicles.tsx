@@ -6,7 +6,7 @@ import styles from '../clients.module.scss'
 import {Loader} from "@/app/components/ui/Loader/Loader";
 import {useModalStore} from "@/store/modalStore";
 import {IClient} from "@/types/client";
-import {useRouter} from 'next/navigation';
+import Link from "next/link";
 import ROUTES from "@/config/routes";
 import clientsService from "@/services/clientsService";
 import toast from "react-hot-toast";
@@ -22,11 +22,6 @@ interface VehiclesTableProps {
 
 export const Vehicles = ({vehicles, onDelete, deletingId, client}: VehiclesTableProps) => {
   const openModal = useModalStore(state => state.openModal);
-  const router = useRouter();
-
-  const handleRedirect = (id: string) => {
-    router.push(`${ROUTES.ORDERS}?vehicleId=${id}`)
-  }
 
   const getShareUrl = async (vehicleId: string) => {
     const {token} = await clientsService.shareVehicle(vehicleId);
@@ -66,11 +61,18 @@ export const Vehicles = ({vehicles, onDelete, deletingId, client}: VehiclesTable
       <div className={styles.list}>
         {vehicles.map((vehicle: IVehicle) => (<div
           key={vehicle.id}
-          onClick={() => handleRedirect(vehicle.id)}
           className={styles.vehicleItem}
         >
           <div className={styles.name}>
-            <h4 title={`${vehicle.brand} ${vehicle.model}`}>{vehicle.brand} {vehicle.model}</h4>
+            <h4 title={`${vehicle.brand} ${vehicle.model}`}>
+              <Link
+                href={`${ROUTES.ORDERS}?vehicleId=${vehicle.id}`}
+                className={styles.vehicleLink}
+                aria-label={`Замовлення: ${vehicle.brand} ${vehicle.model}`}
+              >
+                {vehicle.brand} {vehicle.model}
+              </Link>
+            </h4>
             {vehicle.plate && <span className={styles.plate}>{vehicle.plate}</span>}
           </div>
 
@@ -120,6 +122,7 @@ export const Vehicles = ({vehicles, onDelete, deletingId, client}: VehiclesTable
               <Button
                 iconType={'edit'}
                 title={'Редагувати'}
+                aria-label={'Редагувати транспортний засіб'}
                 onClick={(e) => {
                   e.stopPropagation();
                   openModal('vehiclesModal', {vehicle})
@@ -129,6 +132,7 @@ export const Vehicles = ({vehicles, onDelete, deletingId, client}: VehiclesTable
               <Button
                 iconType={'delete'}
                 title={'Видалити'}
+                aria-label={'Видалити транспортний засіб'}
                 className={styles.danger}
                 onClick={(e) => {
                   e.stopPropagation();

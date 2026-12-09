@@ -1,4 +1,4 @@
-import {FC, useEffect, useRef, useState} from 'react';
+import {FC, useEffect, useId, useRef, useState} from 'react';
 import {useEmployeesList} from '@/hooks/employees/useEmployeesList';
 import styles from '@/app/components/forms/OrderForm/orderForm.module.scss';
 import {Button, Input} from '@/app/components/ui';
@@ -9,6 +9,8 @@ import {Price} from '@/app/components/ui/Price/Price';
 import {WorkAutocomplete} from './WorkAutocomplete';
 import {useServiceTemplates} from '@/hooks/serviceTemplates/useServiceTemplates';
 import {IServicePackage} from '@/types/serviceTemplate';
+import {toNumberOrNull} from '../orderFormSchema';
+import clsx from 'clsx';
 
 interface WorksProps {
     register: any;
@@ -16,9 +18,11 @@ interface WorksProps {
     watched: any[];
     control: any;
     appendMaterial?: (material: any) => void;
+    errors?: any;
 }
 
-export const Works: FC<WorksProps> = ({register, setValue, watched, control, appendMaterial}) => {
+export const Works: FC<WorksProps> = ({register, setValue, watched, control, appendMaterial, errors}) => {
+    const titleId = useId();
     const {data: employeesData} = useEmployeesList();
     const {data: templates} = useServiceTemplates();
     const employees = employeesData?.data || [];
@@ -39,23 +43,6 @@ export const Works: FC<WorksProps> = ({register, setValue, watched, control, app
         return () => document.removeEventListener('mousedown', handler);
     }, []);
 
-
-    // const activeElementRef = useRef<Element | null>(null);
-    //
-    // const lastWork = watched[watched.length - 1];
-    //
-    // useEffect(() => {
-    //     if (!lastWork?.name || lastWork.name.trim() === '') return;
-    //     activeElementRef.current = document.activeElement;
-    //     append({name: '', employeeId: lastWork?.employeeId || ''});
-    // }, [lastWork?.name]);
-    //
-    // useEffect(() => {
-    //     if (activeElementRef.current) {
-    //         (activeElementRef.current as HTMLElement).focus();
-    //         activeElementRef.current = null;
-    //     }
-    // }, [fields.length]);
 
     const handleAddWork = () => {
         append({name: '', employeeId: watched[0]?.employeeId || ''});
@@ -84,9 +71,9 @@ export const Works: FC<WorksProps> = ({register, setValue, watched, control, app
     };
 
     return (
-        <div className={styles.section}>
-            <h3 className={styles.selectTitle}>
-                Роботи (послуги)
+        <section className={styles.section} aria-labelledby={titleId}>
+            <div className={styles.sectionHeader}>
+                <h3 id={titleId} className={styles.sectionTitle}>Роботи</h3>
 
                 {packages.length > 0 && (
                     <Select
@@ -96,27 +83,30 @@ export const Works: FC<WorksProps> = ({register, setValue, watched, control, app
                             label: pkg.name,
                         }))}
                         value=""
-                        className={styles.select}
+                        className={styles.packageSelect}
                         placeholder="Додати пакет послуг"
+                        ariaLabel="Додати пакет послуг"
                         onChange={(_, pkg) => handleApplyPackage(pkg)}
                     />
                 )}
-            </h3>
+            </div>
 
             {fields.map((field, index) => (
-                <div key={field.id} className={styles.dynamicRow}>
-                    <div className={styles.rowIndex}>{index + 1}</div>
+                <div key={field.id} className={clsx(styles.dynamicRow, styles.works)} role="group" aria-label={`Робота ${index + 1}`}>
+                    <div className={styles.rowIndex} aria-hidden="true">{index + 1}</div>
 
-                    <WorkAutocomplete
-                        value={watched[index]?.name || ''}
-                        onChange={(val, defaultPrice) => {
-                            setValue && setValue(`works.${index}.name`, val);
-                            if (defaultPrice != null && !watched[index]?.price) {
-                                setValue && setValue(`works.${index}.price`, defaultPrice);
-                            }
-                        }}
-                        placeholder="Назва роботи"
-                    />
+                    <div className={styles.rowName}>
+                        <WorkAutocomplete
+                            value={watched[index]?.name || ''}
+                            onChange={(val, defaultPrice) => {
+                                setValue && setValue(`works.${index}.name`, val);
+                                if (defaultPrice != null && !watched[index]?.price) {
+                                    setValue && setValue(`works.${index}.price`, defaultPrice);
+                                }
+                            }}
+                            placeholder="Назва роботи"
+                        />
+                    </div>
 
                     <Select<IEmployee>
                         options={employees.map((e: IEmployee) => ({
@@ -126,28 +116,32 @@ export const Works: FC<WorksProps> = ({register, setValue, watched, control, app
                             id: e.id,
                         }))}
                         value={watched[index]?.employeeId || ''}
-                        className={styles.employee}
+                        className={styles.rowEmployee}
                         onChange={(id) => {
                             setValue && setValue(`works.${index}.employeeId`, id);
                         }}
                         placeholder="Майстер"
+                        ariaLabel={`Майстер, рядок ${index + 1}`}
                         clearable
                         onClear={() => setValue && setValue(`works.${index}.employeeId`, '')}
                     />
 
-                    <div className={styles.priceContainer}>
-                        <Input
-                            {...register(`works.${index}.price`, {valueAsNumber: true})}
-                            className={styles.price}
-                            placeholder="Ціна"
-                            type="number"
-                            suffix="₴"
-                        />
-                    </div>
+                    <Input
+                        {...register(`works.${index}.price`, {setValueAs: toNumberOrNull})}
+                        className={clsx(styles.rowPrice, styles.price)}
+                        placeholder="Ціна"
+                        aria-label={`Ціна, рядок ${index + 1}`}
+                        type="number"
+                        inputMode="decimal"
+                        error={errors?.[index]?.price?.message}
+                        suffix="₴"
+                    />
 
                     <Button
                         className={styles.delete}
+                        variant="ghost"
                         iconType="delete"
+                        aria-label={`Видалити рядок ${index + 1}`}
                         type="button"
                         onClick={() => remove(index)}
                     />
@@ -155,15 +149,15 @@ export const Works: FC<WorksProps> = ({register, setValue, watched, control, app
             ))}
 
             <div className={styles.totalRow}>
-                <Button iconType="plus" className={styles['add-item']} type="button" onClick={handleAddWork}>
+                <Button iconType="plus" className={styles.addItem} type="button" onClick={handleAddWork}>
                     Додати роботу
                 </Button>
 
-                <h5>Загальна вартість робіт:</h5>
-                <p>
-                    <Price value={watched?.reduce((sum, item) => sum + Number(item.price || 0), 0)} />
-                </p>
+                <div className={styles.subtotal}>
+                    <span>Загальна вартість робіт:</span>
+                    <strong><Price value={watched?.reduce((sum, item) => sum + Number(item.price || 0), 0)} /></strong>
+                </div>
             </div>
-        </div>
+        </section>
     );
 };

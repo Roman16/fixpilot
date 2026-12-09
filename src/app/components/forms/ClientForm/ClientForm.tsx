@@ -14,13 +14,16 @@ interface ClientFormProps {
   onClose: () => void;
   client?: IClient;
   loading: boolean;
+  /** server error (a `FormError`) rendered above the footer actions; the modal stays open */
+  errorSlot?: React.ReactNode;
 }
 
 export const ClientForm: React.FC<ClientFormProps> = ({
                                                         onSubmit,
                                                         onClose,
                                                         client,
-                                                        loading
+                                                        loading,
+                                                        errorSlot
                                                       }) => {
   const {control, register, handleSubmit, setValue} = useForm({
     defaultValues: {
@@ -37,10 +40,11 @@ export const ClientForm: React.FC<ClientFormProps> = ({
   });
 
   return (<form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
+    <div className={styles.content}>
     <div className={styles.row}>
       <div className={styles.clientInfo}>
         <h3>
-          <i className={styles.titleIcon}><User/></i>
+          <i className={styles.titleIcon} aria-hidden="true"><User/></i>
           Дані клієнта
         </h3>
         <Input
@@ -58,12 +62,13 @@ export const ClientForm: React.FC<ClientFormProps> = ({
 
       <div className={styles.commentBlock}>
         <h3>
-          <i className={styles.titleIcon}><MessageSquareMore/></i>
+          <i className={styles.titleIcon} aria-hidden="true"><MessageSquareMore/></i>
           Коментар
         </h3>
 
         <Textarea
           rows={7}
+          aria-label={'Коментар'}
           placeholder={'Додайте будь-який коментар про клієнта'}
           {...register('comment')}
         />
@@ -72,7 +77,7 @@ export const ClientForm: React.FC<ClientFormProps> = ({
 
     <div className={styles.vehiclesBlock}>
       <h3 className={styles.groupTitle}>
-        <i className={styles.titleIcon}><Motorbike/></i>
+        <i className={styles.titleIcon} aria-hidden="true"><Motorbike/></i>
         Гараж
 
         {!client?.id && <Button
@@ -97,23 +102,28 @@ export const ClientForm: React.FC<ClientFormProps> = ({
         />
       ))}
     </div>
+    </div>
 
-    <div className={styles.actions}>
-      <Button
-        type={'button'}
-        onClick={onClose}
-        disabled={loading}
-      >
-        Скасувати
-      </Button>
+    <div className={styles.footer}>
+      {errorSlot}
 
-      <Button
-        type="submit"
-        variant={'primary'}
-        isLoading={loading}
-      >
-        Зберегти
-      </Button>
+      <div className={styles.actions}>
+        <Button
+          type={'button'}
+          onClick={onClose}
+          disabled={loading}
+        >
+          Скасувати
+        </Button>
+
+        <Button
+          type="submit"
+          variant={'primary'}
+          isLoading={loading}
+        >
+          Зберегти
+        </Button>
+      </div>
     </div>
   </form>)
 }

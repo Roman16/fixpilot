@@ -1,0 +1,49 @@
+@use 'breakpoints' as *;
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+}
+
+.footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+
+  button {
+    min-height: var(--touch-target);
+  }
+}
+
+// slide-up bottom sheet; the selector outweighs the full-screen mobile rule of Modal
+@include mobile {
+  div.sheet[role='dialog'] {
+    align-self: flex-end;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: 85dvh;
+    border: 1px solid var(--color-border);
+    border-bottom: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    animation: slideUp 0.2s ease-out;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  div.sheet[role='dialog'] {
+    animation: none;
+  }
+}

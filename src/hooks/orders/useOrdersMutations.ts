@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import ordersService from '@/services/ordersService';
-import { IOrder } from '@/types/order';
+import { IOrder, PaymentMethod } from '@/types/order';
 
 export const useOrdersMutations = () => {
     const queryClient = useQueryClient();
@@ -20,5 +20,26 @@ export const useOrdersMutations = () => {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
     });
 
-    return { createOrder, updateOrder, deleteOrder };
+    const refresh = () => {
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+        queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+        queryClient.invalidateQueries({ queryKey: ['clients'] });
+    };
+
+    const duplicateOrder = useMutation({
+        mutationFn: (id: string) => ordersService.duplicateOrder(id),
+        onSuccess: refresh,
+    });
+
+    const addPayment = useMutation({
+        mutationFn: (v: { id: string; amount: number; method: PaymentMethod }) => ordersService.addPayment(v.id, v.amount, v.method),
+        onSuccess: refresh,
+    });
+
+    const deletePayment = useMutation({
+        mutationFn: (v: { id: string; paymentId: string }) => ordersService.deletePayment(v.id, v.paymentId),
+        onSuccess: refresh,
+    });
+
+    return { createOrder, updateOrder, deleteOrder, duplicateOrder, addPayment, deletePayment };
 };

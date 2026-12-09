@@ -1,40 +1,247 @@
+@use 'breakpoints' as *;
+
 .dashboardWrapper {
   display: flex;
   flex-direction: column;
-  padding: 20px 40px;
-  gap: 40px;
+  gap: var(--space-5);
+  min-width: 0;
 
-  .cardList {
+  @include mobile {
+    gap: var(--space-4);
+  }
+}
+
+.cardList {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @include mobile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-1);
+
+  @include mobile {
+    padding: var(--space-4);
+  }
+}
+
+.cardTitle {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+
+.cardValue {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+
+  @include mobile {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+.cardHint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+
+  &.up {
+    color: var(--color-success);
+  }
+
+  &.down {
+    color: var(--color-danger);
+  }
+}
+
+.skeletonCard {
+  border-radius: var(--radius-lg);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-1);
+
+  @include mobile {
+    padding: var(--space-4);
+  }
+}
+
+.panelTitle {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.chart {
+  height: 320px;
+
+  @include mobile {
+    height: 240px;
+  }
+}
+
+.tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  background: var(--color-surface-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-4);
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.muted {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.rank {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.rankItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.rankRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.rankName {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.rankValue {
+  white-space: nowrap;
+  color: var(--color-text-primary);
+}
+
+.rankMeta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.bar {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-3);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
+  }
+}
+
+.segments {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+
+  span {
+    min-width: 6px;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
     display: flex;
-    gap: 40px;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
 
-    .card {
-      flex: 1;
-      padding: 30px;
-      border-radius: 50px;
+    strong {
+      margin-left: auto;
+      color: var(--color-text-primary);
+    }
+  }
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.debtors {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+
+    div {
       display: flex;
       flex-direction: column;
-      border: 1px solid #575757;
-      box-shadow: 0 10px 60px rgba(28, 27, 27, 0.6);
-      background: #303030;
-
-      h4 {
-        font-size: 24px;
-      }
-
-      h2 {
-        font-size: 48px;
-      }
+      min-width: 0;
     }
   }
+}
 
-  @media (max-width: 700px) {
-    .cardList {
-      flex-direction: column;
-    }
-
-    .chartWrapper {
-      display: none;
-    }
-  }
+.debtValue {
+  white-space: nowrap;
+  color: var(--color-danger);
 }

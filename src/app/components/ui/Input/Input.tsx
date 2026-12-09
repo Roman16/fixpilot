@@ -10,6 +10,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
     suffix?: React.ReactNode;
     error?: string;
     withPasswordToggle?: boolean;
+    ref?: React.Ref<HTMLInputElement>;
 }
 
 export const Input: React.FC<InputProps> = ({
@@ -32,6 +33,8 @@ export const Input: React.FC<InputProps> = ({
 
     const generatedId = useId();
     const inputId = id || generatedId;
+    const errorId = `${inputId}-error`;
+    const describedBy = [rest['aria-describedby'], error ? errorId : undefined].filter(Boolean).join(' ') || undefined;
 
     return (
         <div className={clsx(styles.inputWrapper, className, {[styles.error]: !!error})}>
@@ -46,6 +49,8 @@ export const Input: React.FC<InputProps> = ({
                     placeholder={placeholder}
                     id={inputId}
                     {...rest}
+                    aria-invalid={error ? true : rest['aria-invalid']}
+                    aria-describedby={describedBy}
                 />
 
                 {isPassword && (
@@ -53,7 +58,7 @@ export const Input: React.FC<InputProps> = ({
                         type="button"
                         className={styles.eye}
                         onClick={() => setShowPassword(v => !v)}
-                        aria-label={showPassword ? "Hide password" : "Show password"}
+                        aria-label={showPassword ? "Сховати пароль" : "Показати пароль"}
                     >
                         {showPassword ? <Eye/> : <EyeOff/>}
                     </button>
@@ -65,7 +70,7 @@ export const Input: React.FC<InputProps> = ({
             </div>
 
             {error && (
-                <span className={styles.errorText}>
+                <span id={errorId} className={styles.errorText}>
                     {error}
                 </span>
             )}

@@ -1,20 +1,32 @@
+@use 'breakpoints' as *;
+
 .employeesList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+  gap: var(--space-5);
+
+  @include mobile {
+    gap: var(--space-3);
+  }
 
   .employeeItem {
-    min-height: 300px;
+    min-height: 240px;
     height: max-content;
-    padding: 24px;
-    border-radius: 20px;
-    background: var(--color-block-bg);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-1);
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: var(--space-5);
     position: relative;
-    box-shadow: 0 0 15px 0 rgba(0, 0, 0, 0.1),
-    0 3px 5px 0 rgba(0, 0, 0, 0.1);
+    min-width: 0;
+
+    @include mobile {
+      min-height: 0;
+      padding: var(--space-4);
+      gap: var(--space-4);
+    }
 
     .row {
       display: flex;
@@ -27,20 +39,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
+      font-size: var(--font-size-xl);
       border-radius: 50%;
-      background: var(--color-block-bg2);
+      background: var(--color-surface-3);
     }
 
     .employeeInfo {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+
       h3 {
-        font-size: 20px;
-        color: var(--color-text);
-        margin-bottom: 5px;
+        font-size: var(--font-size-xl);
+        color: var(--color-text-primary);
+        overflow-wrap: anywhere;
       }
 
       p {
-        color: var(--color-muted-text);
+        color: var(--color-text-muted);
       }
     }
 
@@ -48,40 +64,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      color: var(--color-muted-text);
+      color: var(--color-text-muted);
       border-bottom: 1px solid var(--color-border);
-      padding-bottom: 10px;
+      padding-bottom: var(--space-3);
 
       span {
-        font-weight: 600;
-        color: var(--color-text);
-      }
-    }
-
-    .total {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-
-      p {
-        color: var(--color-muted-text);
-      }
-
-      &:last-child {
-        text-align: right;
-      }
-    }
-
-    .balance {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px;
-      border-radius: 10px;
-      background: var(--color-block-bg2);
-
-      p {
-        color: var(--color-muted-text);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-text-primary);
       }
     }
 
@@ -93,11 +82,16 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        cursor: pointer;
+        width: 100%;
+        min-height: var(--touch-target);
+        padding: 0;
+        border-radius: var(--radius-sm);
+        text-align: left;
 
         i {
-          transition: transform .2s;
-          color: var(--color-muted-text);
+          display: flex;
+          transition: transform var(--transition-fast);
+          color: var(--color-text-muted);
         }
       }
 
@@ -105,14 +99,14 @@
         flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 10px;
-        padding: 20px 0 0 0;
+        gap: var(--space-3);
+        padding: 0;
         max-height: 0;
         overflow: hidden;
-        transition: .2s;
+        transition: max-height var(--transition-fast), padding var(--transition-fast);
 
         p {
-          color: var(--color-muted-text);
+          color: var(--color-text-muted);
         }
 
         div {
@@ -127,7 +121,6 @@
         }
       }
 
-
       &.historyOpened {
         .historyBtn {
           i {
@@ -136,6 +129,7 @@
         }
 
         .payoutsList {
+          padding: var(--space-3) 0 0 0;
           max-height: 300px;
           overflow: auto;
         }
@@ -144,31 +138,20 @@
 
     .actions {
       position: absolute;
-      right: 10px;
-      top: 20px;
+      right: var(--space-3);
+      top: var(--space-3);
       display: flex;
-      gap: 10px;
-      opacity: 0;
-      transition: opacity .2s;
-    }
-
-    &:hover {
-      .actions {
-        opacity: 1;
-      }
+      gap: var(--space-2);
     }
 
     .loader {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 20px;
+      background: var(--color-overlay);
+      border-radius: var(--radius-lg);
 
       svg {
         width: 100px;
@@ -176,70 +159,7 @@
     }
 
     &.skeleton {
-      .icon,
-      .employeeInfo h3,
-      .employeeInfo p,
-      .commission {
-        display: block;
-        background: linear-gradient(
-                        90deg,
-                        #757575 25%,
-                        #3e3e3e 37%,
-                        #6a6a6a 63%
-        );
-        background-size: 400% 100%;
-        animation: shimmer 1.4s ease infinite;
-      }
-
-      .employeeInfo h3 {
-        width: 100px;
-        height: 20px;
-        border-radius: 4px;
-      }
-
-      .commission {
-        height: 16px;
-        border-radius: 4px;
-      }
+      min-height: 0;
     }
-  }
-
-  .addEmployee {
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-
-    font-size: 24px;
-    font-weight: 600;
-    transition: all .2s;
-
-    svg {
-      width: 60px;
-    }
-
-    &:hover {
-      transform: translateY(-2px);
-
-      box-shadow:
-              0 8px 25px rgba(0, 0, 0, 0.15),
-              0 4px 10px rgba(0, 0, 0, 0.12);
-    }
-  }
-
-  @media (max-width: 700px) {
-    .employeeItem {
-      .actions {
-        opacity: 1;
-      }
-    }
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 100% 0;
-  }
-  100% {
-    background-position: -100% 0;
   }
 }

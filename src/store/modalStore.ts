@@ -7,12 +7,18 @@ export type ModalType =
     | 'orderModal'
     | 'employeeModal'
     | 'vehiclesModal'
-    | 'payoutsModal';
+    | 'payoutsModal'
+    | 'paymentModal';
 
 interface ModalItem {
     id: string;
     type: ModalType;
     props?: any;
+}
+
+export interface ConfirmOptions {
+    variant?: 'primary' | 'danger';
+    confirmText?: string;
 }
 
 export interface ModalState {
@@ -21,7 +27,7 @@ export interface ModalState {
     openModal: (type: ModalType, props?: any) => string;
     closeModal: (id?: string) => void;
 
-    openConfirm: (text: string | ReactNode) => Promise<boolean>;
+    openConfirm: (text: string | ReactNode, options?: ConfirmOptions) => Promise<boolean>;
     closeConfirm: (id: string, result?: boolean) => void;
 }
 
@@ -46,7 +52,7 @@ export const useModalStore = create<ModalState>((set, get) => ({
         }));
     },
 
-    openConfirm: (text) => {
+    openConfirm: (text, options) => {
         return new Promise<boolean>((resolve) => {
             const id = crypto.randomUUID();
 
@@ -56,7 +62,7 @@ export const useModalStore = create<ModalState>((set, get) => ({
                     {
                         id,
                         type: 'confirmAction',
-                        props: {text, resolve}
+                        props: {text, resolve, variant: options?.variant ?? 'primary', confirmText: options?.confirmText}
                     }
                 ]
             }));

@@ -1,16 +1,51 @@
+@use 'breakpoints' as *;
+
 .modal {
   max-width: 600px;
 
   .form {
-    padding: 20px;
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 40px;
+    min-height: min-content;
+
+    .content {
+      padding: var(--space-5);
+
+      @include mobile {
+        padding: var(--space-4);
+      }
+    }
+
+    .footer {
+      position: sticky;
+      bottom: 0;
+      z-index: var(--z-sticky);
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-5);
+      padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+      background: var(--color-surface-2);
+      border-top: 1px solid var(--color-border);
+
+      @include mobile {
+        padding: var(--space-3) var(--space-4);
+        padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+      }
+    }
 
     .actions {
       display: flex;
       justify-content: flex-end;
-      gap: 20px;
+      gap: var(--space-4);
+
+      @include mobile {
+        & > button {
+          flex: 1;
+        }
+      }
     }
   }
 }

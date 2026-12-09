@@ -12,13 +12,15 @@ interface ClientAutocompleteProps {
     onChange: (value: IClient | undefined) => void;
     onSetVehicles?: (vehicles: IVehicle[]) => void;
     disabled: boolean;
+    error?: string;
 }
 
 export const ClientAutocomplete: React.FC<ClientAutocompleteProps> = ({
                                                                           value,
                                                                           onChange,
                                                                           disabled,
-                                                                          onSetVehicles
+                                                                          onSetVehicles,
+                                                                          error
                                                                       }) => {
     const [search, setSearch] = useState("");
 
@@ -56,6 +58,7 @@ export const ClientAutocomplete: React.FC<ClientAutocompleteProps> = ({
               </>
             )}
             disabled={disabled}
+            error={error}
 
             onChange={onSelectHandle}
             onInputChange={handleChange}

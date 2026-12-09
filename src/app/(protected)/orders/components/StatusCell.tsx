@@ -1,25 +1,41 @@
-import clsx from "clsx";
-import styles from "../orders.module.scss";
+import React from "react";
+import {StatusPill} from "@/app/components/ui";
 
 type OrderStatus = 'completed' | 'new' | 'archived';
 
-export const StatusCell: React.FC<{ status: OrderStatus, isLoading: boolean, onClick: () => void }> = ({
-                                                                                                      status,
-                                                                                                      isLoading,
-                                                                                                      onClick
-                                                                                                  }) => {
-    const statusMap = {
-        'completed': 'Виконане',
-        'new': 'В роботі',
-        'archived': 'Архів'
+const statusMap: Record<OrderStatus, { text: string, variant: 'info' | 'success' | 'neutral' }> = {
+    'new': {text: 'В роботі', variant: 'info'},
+    'completed': {text: 'Виконане', variant: 'success'},
+    'archived': {text: 'Архів', variant: 'neutral'},
+}
+
+interface StatusCellProps {
+    status: OrderStatus;
+    orderNumber: number | string;
+    isLoading: boolean;
+    onClick: () => void;
+}
+
+export const StatusCell = ({status, orderNumber, isLoading, onClick}: StatusCellProps) => {
+    const {text, variant} = statusMap[status] ?? {text: status, variant: 'neutral' as const};
+
+    const handleClick = (e: React.MouseEvent) => {
+        // the row toggles on click: the pill must not
+        e.stopPropagation();
+        onClick();
+    };
+
+    if (status === 'new') {
+        return <StatusPill
+            variant={variant}
+            aria-label={`Позначити замовлення №${orderNumber} виконаним`}
+            aria-busy={isLoading}
+            disabled={isLoading}
+            onClick={handleClick}
+        >
+            {text}
+        </StatusPill>
     }
 
-    return <div className={clsx(styles[status], styles.statusTd, {
-        [styles.isLoading]: isLoading
-    })} onClick={(e) => {
-        e.stopPropagation()
-        status === 'new' && onClick()
-    }}>
-        {statusMap[status] ?? status}
-    </div>
+    return <StatusPill variant={variant}>{text}</StatusPill>
 }

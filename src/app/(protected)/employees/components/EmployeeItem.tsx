@@ -1,5 +1,5 @@
 import {IEmployee} from "@/types/employee";
-import {FC, useState} from "react";
+import {FC, useId, useState} from "react";
 import styles from '../employees.module.scss'
 import {Button} from "@/app/components/ui";
 import {ChevronDown} from "lucide-react";
@@ -18,11 +18,13 @@ interface IEmployeeItemProps {
 export const EmployeeItem: FC<IEmployeeItemProps> = ({employee, onEdit, onDelete, onPaid, isDeleting}) => {
     const [isPayoutsOpen, setIsPayoutsOpen] = useState(false);
 
+    const payoutsId = useId();
+
     const handlePayoutsOpen = () => setIsPayoutsOpen(!isPayoutsOpen);
 
     return (<div className={styles.employeeItem}>
         <div className={styles.row}>
-            <div className={styles.icon}>
+            <div className={styles.icon} aria-hidden="true">
                 {employee.name?.[0] ?? 'E'}
             </div>
         </div>
@@ -46,28 +48,37 @@ export const EmployeeItem: FC<IEmployeeItemProps> = ({employee, onEdit, onDelete
         <div className={clsx(styles.history, {
             [styles.historyOpened]: isPayoutsOpen
         })}>
-            <div className={styles.historyBtn} onClick={handlePayoutsOpen}>
+            <button
+                type="button"
+                className={styles.historyBtn}
+                onClick={handlePayoutsOpen}
+                aria-expanded={isPayoutsOpen}
+                aria-controls={payoutsId}
+            >
                 Історія виплат
-                <i><ChevronDown/></i>
-            </div>
+                <i><ChevronDown aria-hidden="true"/></i>
+            </button>
 
-            <Payouts payouts={employee.payouts}/>
+            <Payouts id={payoutsId} payouts={employee.payouts} isOpen={isPayoutsOpen}/>
         </div>
 
         <div className={styles.actions}>
             <Button
                 title={'Розрахувати'}
+                aria-label={'Розрахувати працівника'}
                 onClick={onPaid}
                 iconType={'pay'}
             />
             <Button
                 title={'Редагувати'}
+                aria-label={'Редагувати працівника'}
                 onClick={onEdit}
                 iconType={'edit'}
             />
 
             <Button
                 title={'Видалити'}
+                aria-label={'Видалити працівника'}
                 onClick={onDelete}
                 iconType={'delete'}
             />

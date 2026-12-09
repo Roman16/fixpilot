@@ -9,18 +9,31 @@ import {
     Save,
     Eye,
     Printer,
-    DollarSign, UserRoundPlus, X, HousePlus, ExternalLink, Link2
+    DollarSign, UserRoundPlus, X, HousePlus, ExternalLink, Link2, Copy
 } from 'lucide-react';
 
-type ButtonVariant = 'primary' | 'ghost';
+export type ButtonVariant = 'default' | 'primary' | 'ghost' | 'danger';
 
-type IconType = 'delete' | 'edit' | 'plus' | 'save' | 'eye' | 'print' | 'pay' | 'addUser' | 'close' | 'addVehicle' | 'external' | 'link';
+type IconType = 'delete' | 'edit' | 'plus' | 'save' | 'eye' | 'print' | 'pay' | 'addUser' | 'close' | 'addVehicle' | 'external' | 'link' | 'copy';
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonBaseProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
     variant?: ButtonVariant;
     isLoading?: boolean;
-    iconType?: IconType;
 }
+
+// Icon-only buttons have no visible text, so an accessible name is required.
+interface IconOnlyButtonProps extends ButtonBaseProps {
+    iconType: IconType;
+    children?: never;
+    'aria-label': string;
+}
+
+interface ContentButtonProps extends ButtonBaseProps {
+    iconType?: IconType;
+    children: React.ReactNode;
+}
+
+export type ButtonProps = IconOnlyButtonProps | ContentButtonProps;
 
 const icons: Record<IconType, React.JSX.Element> = {
     delete: <Trash/>,
@@ -35,6 +48,7 @@ const icons: Record<IconType, React.JSX.Element> = {
     close: <X/>,
     external: <ExternalLink/>,
     link: <Link2/>,
+    copy: <Copy/>,
 };
 
 export const Button: React.FC<ButtonProps> = ({
@@ -46,7 +60,7 @@ export const Button: React.FC<ButtonProps> = ({
                                                   disabled,
                                                   ...rest
                                               }) => {
-    const iconOnly = iconType && !children;
+    const iconOnly = !!iconType && !children;
 
     return (
         <button
@@ -58,10 +72,11 @@ export const Button: React.FC<ButtonProps> = ({
                 className
             )}
             disabled={isLoading || disabled}
+            aria-busy={isLoading || undefined}
             {...rest}
         >
-            {isLoading && <Loader2 className={styles.loader} size={16}/>}
-            {iconType && icons[iconType]}
+            {isLoading && <Loader2 className={styles.loader} aria-hidden="true"/>}
+            {iconType && <span className={styles.icon} aria-hidden="true">{icons[iconType]}</span>}
             {children}
         </button>
     );

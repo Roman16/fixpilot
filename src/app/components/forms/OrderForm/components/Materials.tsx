@@ -1,9 +1,10 @@
-import React, {useEffect, useRef} from 'react';
+import React, {useId} from 'react';
 import styles from '@/app/components/forms/OrderForm/orderForm.module.scss';
 import {Button, Input} from '@/app/components/ui';
-import {useFieldArray} from 'react-hook-form';
 import {Price} from '@/app/components/ui/Price/Price';
 import {MaterialAutocomplete} from './MaterialAutocomplete';
+import {toNumberOrNull} from '../orderFormSchema';
+import clsx from 'clsx';
 
 interface MaterialsProps {
     register: any;
@@ -13,48 +14,61 @@ interface MaterialsProps {
     fields: any[];
     append: (data: any) => void;
     remove: (index: number) => void;
+    errors?: any;
 }
 
-export const Materials: React.FC<MaterialsProps> = ({    register, watched, fields, append, remove, setValue}) => {
+export const Materials: React.FC<MaterialsProps> = ({register, watched, fields, append, remove, setValue, errors}) => {
+    const titleId = useId();
+
     return (
-        <div className={styles.section}>
-            <h3>Використані матеріали</h3>
+        <section className={styles.section} aria-labelledby={titleId}>
+            <div className={styles.sectionHeader}>
+                <h3 id={titleId} className={styles.sectionTitle}>Матеріали</h3>
+            </div>
 
             {fields.map((field, index) => (
-                <div key={field.id} className={styles.dynamicRow}>
-                    <div className={styles.rowIndex}>{index + 1}</div>
+                <div key={field.id} className={clsx(styles.dynamicRow, styles.materials)} role="group" aria-label={`Матеріал ${index + 1}`}>
+                    <div className={styles.rowIndex} aria-hidden="true">{index + 1}</div>
 
-                    <MaterialAutocomplete
-                        value={watched[index]?.name || ''}
-                        onChange={(val, defaultPrice) => {
-                            setValue(`materials.${index}.name`, val);
-                            if (defaultPrice != null && !watched[index]?.price) {
-                                setValue(`materials.${index}.price`, defaultPrice);
-                            }
-                        }}
-                        placeholder="Назва матеріалу"
-                    />
-
-                    <Input
-                        {...register(`materials.${index}.count`, {valueAsNumber: true})}
-                        placeholder="Кількість"
-                        type="number"
-                        className={styles.materialCount}
-                    />
-
-                    <div className={styles.priceContainer}>
-                        <Input
-                            {...register(`materials.${index}.price`, {valueAsNumber: true})}
-                            className={styles.price}
-                            placeholder="Ціна"
-                            type="number"
-                            suffix="₴"
+                    <div className={styles.rowName}>
+                        <MaterialAutocomplete
+                            value={watched[index]?.name || ''}
+                            onChange={(val, defaultPrice) => {
+                                setValue(`materials.${index}.name`, val);
+                                if (defaultPrice != null && !watched[index]?.price) {
+                                    setValue(`materials.${index}.price`, defaultPrice);
+                                }
+                            }}
+                            placeholder="Назва матеріалу"
                         />
                     </div>
 
+                    <Input
+                        {...register(`materials.${index}.count`, {setValueAs: toNumberOrNull})}
+                        placeholder="Кількість"
+                        aria-label={`Кількість, рядок ${index + 1}`}
+                        type="number"
+                        inputMode="decimal"
+                        error={errors?.[index]?.count?.message}
+                        className={styles.rowCount}
+                    />
+
+                    <Input
+                        {...register(`materials.${index}.price`, {setValueAs: toNumberOrNull})}
+                        className={clsx(styles.rowPrice, styles.price)}
+                        placeholder="Ціна"
+                        aria-label={`Ціна, рядок ${index + 1}`}
+                        type="number"
+                        inputMode="decimal"
+                        error={errors?.[index]?.price?.message}
+                        suffix="₴"
+                    />
+
                     <Button
                         className={styles.delete}
+                        variant="ghost"
                         iconType="delete"
+                        aria-label={`Видалити рядок ${index + 1}`}
                         type="button"
                         onClick={() => remove(index)}
                     />
@@ -64,23 +78,25 @@ export const Materials: React.FC<MaterialsProps> = ({    register, watched, fiel
             <div className={styles.totalRow}>
                 <Button
                     iconType="plus"
-                    className={styles['add-item']}
+                    className={styles.addItem}
                     type="button"
                     onClick={() => append({name: '', count: 1})}
                 >
                     Додати матеріал
                 </Button>
 
-                <h5>Загальна вартість матеріалів:</h5>
-                <p>
-                    <Price
-                        value={watched?.reduce(
-                            (sum, item) => sum + Number(item.price || 0) * Number(item?.count ?? 0),
-                            0
-                        )}
-                    />
-                </p>
+                <div className={styles.subtotal}>
+                    <span>Загальна вартість матеріалів:</span>
+                    <strong>
+                        <Price
+                            value={watched?.reduce(
+                                (sum, item) => sum + Number(item.price || 0) * Number(item?.count ?? 0),
+                                0
+                            )}
+                        />
+                    </strong>
+                </div>
             </div>
-        </div>
+        </section>
     );
 };

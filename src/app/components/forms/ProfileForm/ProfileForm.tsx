@@ -120,6 +120,7 @@ export const ProfileForm = () => {
 
 
             <Button
+                type="submit"
                 variant="primary"
                 className={styles.saveBtn}
                 disabled={isSubmitting}

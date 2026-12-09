@@ -1,0 +1,61 @@
+@use 'breakpoints' as *;
+
+// all labels sit above their controls; controls share one baseline
+.range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+
+  @include mobile {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+
+  @include mobile {
+    gap: var(--space-2);
+  }
+}
+
+.caption {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+}
+
+.inputs {
+  display: flex;
+  gap: var(--space-2);
+
+  @include mobile {
+    min-width: 0;
+  }
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+
+  input {
+    min-height: 40px;
+    font-size: var(--font-size-input);
+
+    @include mobile {
+      min-height: var(--touch-target);
+    }
+  }
+}

@@ -1,6 +1,7 @@
 'use client';
 
-import React, {useState, useRef, useEffect, ChangeEvent} from 'react';
+import React, {useState, useRef, useEffect, useId, ChangeEvent} from 'react';
+import clsx from 'clsx';
 import styles from './autocomplete.module.scss';
 import {Input} from "@/app/components/ui";
 
@@ -14,6 +15,9 @@ interface AutocompleteProps<T> {
     openOnFocus?: boolean;
     renderItem?: (item: T) => React.ReactNode;
     getItemValue?: (item: T) => string;
+    error?: string;
+    /** accessible name when there is no visible label */
+    ariaLabel?: string;
 }
 
 export const Autocomplete = <T extends any>({
@@ -25,9 +29,13 @@ export const Autocomplete = <T extends any>({
                                                 disabled = false,
                                                 openOnFocus = false,
                                                 getItemValue,
-                                                renderItem
+                                                renderItem,
+                                                error,
+                                                ariaLabel
                                             }: AutocompleteProps<T>) => {
     const [isOpen, setIsOpen] = useState(false);
+    const [activeIndex, setActiveIndex] = useState(-1);
+    const listId = useId();
     const wrapperRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -53,6 +61,25 @@ export const Autocomplete = <T extends any>({
     const handleSelect = (item: T) => {
         onChange(getItemValue ? getItemValue(item) : String(item));
         setIsOpen(false);
+        setActiveIndex(-1);
+    };
+
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Escape' && showList) {
+            e.stopPropagation();
+            setIsOpen(false);
+            setActiveIndex(-1);
+        } else if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setIsOpen(true);
+            setActiveIndex(i => Math.min(i + 1, filtered.length - 1));
+        } else if (e.key === 'ArrowUp' && showList) {
+            e.preventDefault();
+            setActiveIndex(i => Math.max(i - 1, 0));
+        } else if (e.key === 'Enter' && showList && activeIndex >= 0 && filtered[activeIndex] !== undefined) {
+            e.preventDefault();
+            handleSelect(filtered[activeIndex]);
+        }
     };
 
     return (
@@ -65,9 +92,18 @@ export const Autocomplete = <T extends any>({
                 disabled={disabled}
                 className={styles.input}
                 autoComplete="off"
+                error={error}
+                aria-label={label ? undefined : ariaLabel}
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={showList}
+                aria-controls={showList ? listId : undefined}
+                aria-activedescendant={showList && activeIndex >= 0 ? `${listId}-${activeIndex}` : undefined}
+                onKeyDown={handleKeyDown}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                     onChange(e.target.value);
                     setIsOpen(true);
+                    setActiveIndex(-1);
                 }}
                 onFocus={() => {
                     if (openOnFocus) setIsOpen(true);
@@ -75,9 +111,13 @@ export const Autocomplete = <T extends any>({
             />
 
             {showList && (
-                <ul className={styles.suggestionsList}>
-                    {filtered.map((item) => (
+                <ul id={listId} role="listbox" className={styles.suggestionsList}>
+                    {filtered.map((item, index) => (
                         <li key={getItemValue ? getItemValue(item) : String(item)}
+                            id={`${listId}-${index}`}
+                            role="option"
+                            aria-selected={index === activeIndex}
+                            className={clsx({[styles.active]: index === activeIndex})}
                             onMouseDown={() => handleSelect(item)}>
                             {renderItem ? renderItem(item) : (getItemValue ? getItemValue(item) : String(item))}
                         </li>

@@ -1,0 +1,12 @@
+// mobile: < 768px, desktop: >= 768px
+@mixin mobile {
+  @media (max-width: 767.98px) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: 768px) {
+    @content;
+  }
+}

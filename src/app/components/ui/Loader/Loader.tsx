@@ -1,4 +1,4 @@
-export const Loader = ({className}: { className?: string }) => <div className={`loader ${className || ''}`}>
+export const Loader = ({className}: { className?: string }) => <div className={`loader ${className || ''}`} role="status" aria-label="Завантаження">
   <svg
     version="1.1"
     id="cog6"
@@ -6,7 +6,7 @@ export const Loader = ({className}: { className?: string }) => <div className={`
     x="0px"
     y="0px"
     viewBox="0 0 96 96"
-    enable-background="new 0 0 96 96"
+    aria-hidden="true"
   >
     <path className="spinning-cog4417" fill="currentColor" d="M87.27,48c0-0.98-0.076-1.942-0.147-2.905c3.842-1.229,6.871-2.402,8.833-3.448l-0.704-3.963
 	c-2.202-0.317-5.449-0.391-9.479-0.242c-0.534-1.886-1.201-3.711-2.001-5.469c3.181-2.456,5.62-4.584,7.101-6.23l-2.027-3.484

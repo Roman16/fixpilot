@@ -1,64 +1,137 @@
+@use 'breakpoints' as *;
+
 .tableWrapper {
   flex: 1;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
   position: relative;
+  min-width: 0;
+  min-height: 0; // lets .table shrink and scroll instead of growing the page
 
   .searchBar {
     width: 100%;
-    margin-bottom: 20px;
+    margin-bottom: var(--space-4);
+  }
+}
+
+// non-blocking refetch indicator: a thin animated bar, the data stays visible
+.refetch {
+  position: relative;
+  height: 2px;
+  margin-bottom: var(--space-1);
+  overflow: hidden;
+
+  &[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+}
+
+.refetchBar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+  animation: refetch 1s ease-in-out infinite;
+}
+
+@keyframes refetch {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refetchBar {
+    animation: none;
+    width: 100%;
   }
 }
 
 .table {
   flex: 1;
+  min-height: 0;
   width: 100%;
-  border-collapse: collapse;
   position: relative;
   overflow: auto;
   display: flex;
   flex-direction: column;
   border: 1px solid var(--color-border);
-  border-radius: var(--border-radius);
-  color: var(--color-text);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-1);
+  color: var(--color-text-primary);
 
   .center {
     justify-content: center;
+  }
+
+  @include mobile {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+}
+
+.inner {
+  // one box as wide as the widest row (header or body): both stretch to it, so the header
+  // background always reaches the end of the rows when the table scrolls sideways
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-width: 100%;
+  width: max-content;
+
+  @include mobile {
+    display: contents;
+  }
+}
+
+.theadGroup {
+  display: contents;
+
+  @include mobile {
+    display: none;
   }
 }
 
 .thead {
   min-width: 100%;
-  width: max-content;
-  height: 50px;
-  min-height: 50px;
+  min-height: 48px;
   display: flex;
   align-items: center;
   text-align: left;
-  font-weight: 500;
-  font-size: 0.875rem;
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-block-bg2);
-  color: var(--color-text);
+  background: var(--color-surface-3);
+  color: var(--color-text-secondary);
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: var(--z-sticky);
 
   &.expandableThead {
-    padding-left: 30px;
+    padding-left: var(--space-9);
   }
 }
 
 .tbody {
   min-width: 100%;
-  width: max-content;
   flex: 1;
   display: flex;
   flex-direction: column;
   position: relative;
-  background: var(--color-block-bg);
+
+  @include mobile {
+    width: 100%;
+    gap: var(--space-3);
+  }
 }
 
 .trow {
@@ -67,10 +140,8 @@
   border-bottom: 1px solid var(--color-border);
 
   &.isExpanded {
-    .arrow {
-      svg {
-        transform: rotate(90deg);
-      }
+    .expander svg {
+      transform: rotate(90deg);
     }
   }
 
@@ -78,30 +149,103 @@
     cursor: pointer;
   }
 
-  .arrow {
-    width: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  &:hover {
+    background-color: var(--color-surface-2);
+  }
+
+  @include mobile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-2);
+    row-gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-1);
+    align-items: start;
+
+    &.isExpanded {
+      border-color: var(--color-border-strong);
+    }
+  }
+}
+
+.arrow {
+  width: var(--space-9);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  @include mobile {
+    width: auto;
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
+
+.expander {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+
+  svg {
+    width: 20px;
+    height: 20px;
+    transition: transform var(--transition-fast);
   }
 
   &:hover {
-    background-color: var(--color-table-row-hover);
+    background: var(--color-surface-3);
+    color: var(--color-text-primary);
+  }
+
+  @include mobile {
+    width: var(--touch-target);
+    height: var(--touch-target);
+    margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 0;
   }
 }
 
 .expandedRow {
-  padding: 20px 40px;
+  display: block;
   border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+
+  @include mobile {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    margin-top: calc(var(--space-2) * -1);
+  }
+}
+
+.expandedCell {
+  display: block;
+  padding: var(--space-5) var(--space-8);
+
+  @include mobile {
+    padding: var(--space-4);
+  }
 }
 
 .th,
 .td {
-  padding: 5px 12px;
+  // per-column limits; overridden inline from Column.width / Column.minWidth
+  --col-min: 0;
+  --col-max: none;
+
+  padding: var(--space-2) var(--space-3);
+  min-width: var(--col-min);
+  max-width: var(--col-max);
 
   &:last-child {
     width: 120px;
-    gap: 10px;
+    gap: var(--space-3);
   }
 
   &.center {
@@ -117,8 +261,10 @@
 }
 
 .th {
-  flex: 1;
-  padding: 15px 12px;
+  // basis = the column minimum, so header and body rows have the same intrinsic width and the
+  // header background reaches the end of the rows when the table scrolls sideways
+  flex: 1 0 var(--col-min);
+  padding: var(--space-4) var(--space-3);
   position: relative;
 
   &::after {
@@ -139,43 +285,123 @@
 }
 
 .td {
+  flex: 1 0 var(--col-min);
+}
+
+// MOBILE CARD LAYOUT (see Column.mobile)
+@include mobile {
+  .td {
+    min-width: 0;
+    max-width: none;
+    width: auto;
+    padding: 0;
+    flex: none;
+
+    &:last-child {
+      width: auto;
+    }
+
+    &.center,
+    &.right {
+      display: block;
+      text-align: left;
+    }
+  }
+
+  // `.td.m_hidden` must out-rank `.td.center` / `.td.right` above
+  .td.m_hidden {
+    display: none;
+  }
+
+  .m_title {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  .m_subtitle {
+    grid-column: 1 / -1;
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  .m_field {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+
+    &::before {
+      content: attr(data-label);
+      flex-shrink: 0;
+      font-size: var(--font-size-sm);
+      color: var(--color-text-muted);
+      text-align: left;
+    }
+
+    &.center,
+    &.right {
+      display: flex;
+      justify-content: space-between;
+      text-align: right;
+    }
+  }
+
+  .m_actions {
+    grid-column: 1 / -1;
+    margin-top: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.skeletonRow {
+  &:hover {
+    background: transparent;
+  }
+}
+
+.emptyWrap {
+  display: flex;
   flex: 1;
+}
+
+.emptyCell {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  position: sticky;
+  left: 0;
 }
 
 .emptyRow {
   text-align: center;
-  color: #9ca3af;
-  font-style: italic;
-  padding: 16px;
+  color: var(--color-text-muted);
+  padding: var(--space-4);
   margin: auto 0;
-  font-size: 20px;
+  font-size: var(--font-size-lg);
 }
 
 .actionsCol {
   display: flex;
   justify-content: center;
-  gap: 5px;
-}
+  gap: var(--space-1);
 
-.loader {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 60px;
-  bottom: 0;
-  margin: auto;
-  z-index: 11;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 10px;
-
-  svg {
-    width: 100px;
+  @include mobile {
+    justify-content: flex-end;
+    gap: var(--space-2);
   }
 }
 
 .pagination {
-  padding: 20px;
+  padding: var(--space-5) 0 0;
 }

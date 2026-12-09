@@ -1,26 +1,46 @@
+@use 'breakpoints' as *;
+
 .modal {
   max-width: 600px;
 }
 
 .text {
-  font-size: 18px;
-  font-weight: 500;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  padding: 30px 50px 60px;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-8) var(--space-6);
 
   svg {
-    width: 100px;
+    width: 80px;
+    height: 80px;
+    color: var(--color-text-muted);
+  }
+
+  &.danger svg {
+    color: var(--color-danger);
+  }
+
+  @include mobile {
+    padding: var(--space-5) var(--space-4);
   }
 }
 
 .actions {
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  margin: 20px 0 0 0;
-  padding: 20px;
+  gap: var(--space-3);
+  padding: var(--space-5);
+
+  @include mobile {
+    flex-direction: column-reverse;
+    margin-top: auto;
+
+    & > button {
+      width: 100%;
+    }
+  }
 }
