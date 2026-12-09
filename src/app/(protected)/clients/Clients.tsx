@@ -175,7 +175,8 @@ export const Clients = () => {
         },
         {
             key: 'actions',
-            width: '100px',
+            width: '120px',
+            minWidth: '120px',
             render: (_: any, row?: IClient) => <div className={tableStyles.actionsCol}>
                 <Button
                     iconType={'edit'}

@@ -223,7 +223,6 @@ export const Orders = () => {
         {
             key: 'client',
             label: 'Клієнт',
-            width: '170px',
             minWidth: '140px',
             mobile: 'subtitle',
             render: client => <div className={styles.clientTd}>
@@ -306,8 +305,8 @@ export const Orders = () => {
         },
         {
             key: 'actions',
-            width: '170px',
-            minWidth: '170px',
+            width: '190px',
+            minWidth: '190px',
             render: (_, order) => <div className={tableStyles.actionsCol}>
                 <Button
                     iconType={'copy'}
