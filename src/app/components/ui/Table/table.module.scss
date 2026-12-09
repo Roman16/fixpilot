@@ -117,7 +117,7 @@
   z-index: var(--z-sticky);
 
   &.expandableThead {
-    padding-left: var(--space-9);
+    padding-left: var(--space-7);
   }
 }
 
@@ -171,7 +171,7 @@
 }
 
 .arrow {
-  width: var(--space-9);
+  width: var(--space-7);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -189,14 +189,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
 
   svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     transition: transform var(--transition-fast);
   }
 
