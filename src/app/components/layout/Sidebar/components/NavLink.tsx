@@ -28,7 +28,9 @@ export const NavLink = ({href, icon, label, shortLabel, variant = 'side'}: NavLi
         <Link
             href={href}
             aria-current={isActive ? "page" : undefined}
-            aria-label={variant === 'bottom' && shortLabel ? label : undefined}
+            // the text is hidden when the desktop sidebar is collapsed, so the name and tooltip are explicit
+            aria-label={variant === 'side' || shortLabel ? label : undefined}
+            title={variant === 'side' ? label : undefined}
             className={clsx(variant === 'bottom' ? styles.bottomLink : styles.link, {[styles.active]: isActive})}
         >
             <span className={styles.icon} aria-hidden="true">{icon}</span>

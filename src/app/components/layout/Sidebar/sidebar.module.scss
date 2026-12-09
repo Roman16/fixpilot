@@ -1,6 +1,7 @@
 @use 'breakpoints' as *;
 
 .logo {
+  position: relative;
   display: flex;
   align-items: center;
   color: var(--color-accent);
@@ -8,7 +9,7 @@
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-tight);
 
-  span {
+  span span {
     color: var(--color-text-primary);
   }
 }
@@ -23,18 +24,44 @@
   overflow-y: auto;
   border-right: 1px solid var(--color-border);
   padding: var(--space-5) var(--space-3);
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
   background: var(--color-surface-1);
 
+  transition: width 0.2s ease-in-out;
+
   .logo {
-    justify-content: center;
     font-size: var(--font-size-3xl);
+  }
+
+  // icon-only rail: only the width changes. Paddings and icon positions stay put (icons are centred in
+  // the 72px rail), the labels are clipped and faded, so nothing jumps while the width animates.
+  &.collapsed {
+    width: 72px;
+
+    .text {
+      opacity: 0;
+    }
+
+    .logoFull {
+      opacity: 0;
+    }
+
+    .logoShort {
+      opacity: 1;
+    }
   }
 
   @include mobile {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar {
+    transition: none;
   }
 }
 
@@ -45,13 +72,15 @@
 }
 
 .link,
-.logout {
+.logout,
+.collapse {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
   min-height: var(--touch-target);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) 14px;
+  overflow: hidden;
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   font-size: var(--font-size-base);
@@ -89,10 +118,22 @@
   flex-shrink: 0;
 }
 
+.text {
+  white-space: nowrap;
+  transition: opacity var(--transition-fast);
+}
+
 .footer {
   margin-top: auto;
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.collapse {
+  cursor: pointer;
 }
 
 .logout {
@@ -199,4 +240,21 @@
       background: var(--color-accent);
     }
   }
+}
+
+// the sidebar logo crossfades between the full name and the initial, both centred
+.logoFull,
+.logoShort {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  white-space: nowrap;
+  transition: opacity var(--transition-fast);
+}
+
+.logoShort {
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  opacity: 0;
 }

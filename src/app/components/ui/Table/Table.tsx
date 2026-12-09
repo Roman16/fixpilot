@@ -211,6 +211,7 @@ export function Table<T>({
                 aria-busy={isLoading || isFetching}
                 aria-rowcount={data.length}
             >
+                <div role="presentation" className={styles.inner}>
                 {/* Header */}
                 <div role="rowgroup" className={styles.theadGroup}>
                     <div role="row" className={clsx(styles.thead, {
@@ -324,6 +325,7 @@ export function Table<T>({
                             </Fragment>
                         );
                     })}
+                </div>
                 </div>
             </div>
 
