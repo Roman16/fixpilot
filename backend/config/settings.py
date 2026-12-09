@@ -85,6 +85,9 @@ TEMPLATES = [
 DATABASES = {
     "default": env.db("DATABASE_URL", default="postgres://fixpilot:fixpilot@localhost:5432/fixpilot")
 }
+# Reuse DB connections between requests: with a remote database every new TLS connection costs several round trips.
+DATABASES["default"]["CONN_MAX_AGE"] = 0 if TESTING else env.int("CONN_MAX_AGE", default=60)
+DATABASES["default"]["CONN_HEALTH_CHECKS"] = True  # drop a connection the server closed (e.g. Neon auto-suspend)
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
