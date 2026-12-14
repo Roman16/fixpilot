@@ -254,6 +254,23 @@ export const Orders = () => {
             render: mileage => mileage ? `${mileage} км` : '—'
         },
         {
+            key: 'createdAt',
+            label: 'Дата створення',
+            width: '115px',
+            minWidth: '115px',
+            align: 'center',
+            render: (value) => dayjs(value).format('DD.MM.YYYY')
+        },
+        {
+            key: 'closedAt',
+            label: 'Дата закриття',
+            mobile: 'hidden',
+            width: '115px',
+            minWidth: '115px',
+            align: 'center',
+            render: (value, order) => order.status !== 'new' ? dayjs(value).format('DD.MM.YYYY') : '—'
+        },
+        {
             key: 'status',
             label: 'Статус',
             width: '130px',
@@ -277,23 +294,6 @@ export const Orders = () => {
                 orderNumber={order.orderNumber}
                 onClick={() => openModal('paymentModal', order)}
             />
-        },
-        {
-            key: 'createdAt',
-            label: 'Дата створення',
-            width: '115px',
-            minWidth: '115px',
-            align: 'center',
-            render: (value) => dayjs(value).format('DD.MM.YYYY')
-        },
-        {
-            key: 'closedAt',
-            label: 'Дата закриття',
-            mobile: 'hidden',
-            width: '115px',
-            minWidth: '115px',
-            align: 'center',
-            render: (value, order) => order.status !== 'new' ? dayjs(value).format('DD.MM.YYYY') : '—'
         },
         {
             key: 'sum',
