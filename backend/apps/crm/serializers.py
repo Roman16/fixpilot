@@ -100,6 +100,9 @@ class WorkInSerializer(serializers.Serializer):
     employeeId = IdField(required=False, allow_null=True, default=None)
 
     def to_internal_value(self, data):
+        # the employee is optional: the form sends "" when none is chosen, which means "no employee"
+        if isinstance(data, dict) and isinstance(data.get("employeeId"), str) and not data["employeeId"].strip():
+            data = {**data, "employeeId": None}
         out = super().to_internal_value(data)
         out["price"] = out["price"] or 0
         return out

@@ -291,3 +291,27 @@ def test_delete_order_404(auth_client, other_user):
         r = auth_client.delete(f"/api/orders/{pk}")
         assert r.status_code == 404 and r.json() == {"message": "Замовлення не знайдено або вже видалено"}
     assert Order.objects.filter(pk=foreign.pk).exists()
+
+
+# employee ("майстер") is optional: the form sends "" when none is chosen
+@pytest.mark.parametrize("empty", ["", None, "  "])
+def test_create_and_patch_accept_empty_employee_id(auth_client, user, cv, empty):
+    c, v = cv
+    r = auth_client.post("/api/orders", payload(
+        c, v, works=[{"name": "Заміна масла", "price": 300, "employeeId": empty}]), format="json")
+    assert r.status_code == 201, r.json()
+    d = r.json()["data"]
+    assert d["works"][0]["employeeId"] is None
+    r = auth_client.patch(f"/api/orders/{d['id']}", {
+        "works": [{"name": "Робота", "price": 10, "employeeId": empty}]}, format="json")
+    assert r.status_code == 200, r.json()
+    assert r.json()["works"][0]["employeeId"] is None
+
+
+def test_patch_clears_employee_with_empty_string(auth_client, user):
+    emp = EmployeeFactory(user=user)
+    o = make_order(user, works=[("Масло", 300, emp)])
+    r = auth_client.patch(f"/api/orders/{o.pk}", {
+        "works": [{"name": "Масло", "price": 300, "employeeId": ""}]}, format="json")
+    assert r.status_code == 200, r.json()
+    assert r.json()["works"][0]["employeeId"] is None
